@@ -104,6 +104,15 @@
         { key: 'snack', label: 'سناك' }
     ];
 
+    /* وزن القطعة الافتراضي لما الصنف مالوش وزن معروف في القاموس (الوحدة «واحد») */
+    const DEFAULT_PIECE_GRAMS = 100;
+    function pieceGrams(food, fallback) {
+        const g = Number(food && food.unitGrams);
+        if (isFinite(g) && g > 0) return g;
+        const f = Number(fallback);
+        return isFinite(f) && f > 0 ? f : DEFAULT_PIECE_GRAMS;
+    }
+
     /* ---------- النصوص ---------- */
     function toEnglishDigits(s) {
         return String(s == null ? '' : s)
@@ -579,5 +588,5 @@
         return { result: result, toPush: toPush, dropQueued: dropQueued, known: new Set(R.keys()) };
     }
 
-    return { SEED_FOODS, MEAL_TYPES, ACTIVITY, GOALS, RATES, toEnglishDigits, norm, parseNumber, round, splitMeal, readQuantity, matchFood, suggestFood, parsePiece, parseMeal, recompute, setValue, totals, dayTotals, addDays, weekDays, defaultMealType, progress, normalizeTarget, normalizeTargets, recipeTotals, recipePer100, suggestTargets, ensureSeeds, foodFromRow, findFoodByName, mergeById, DEFAULT_TARGETS, DEFAULT_PROFILE };
+    return { SEED_FOODS, MEAL_TYPES, DEFAULT_PIECE_GRAMS, pieceGrams, ACTIVITY, GOALS, RATES, toEnglishDigits, norm, parseNumber, round, splitMeal, readQuantity, matchFood, suggestFood, parsePiece, parseMeal, recompute, setValue, totals, dayTotals, addDays, weekDays, defaultMealType, progress, normalizeTarget, normalizeTargets, recipeTotals, recipePer100, suggestTargets, ensureSeeds, foodFromRow, findFoodByName, mergeById, DEFAULT_TARGETS, DEFAULT_PROFILE };
 });
