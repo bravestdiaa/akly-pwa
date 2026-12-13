@@ -2222,8 +2222,32 @@
                 pickFood(r, r.sugList[0]);
                 renderItems();
             });
-            $('addRowBtn').addEventListener('click', addItemRow);
-            $('entrySaveBtn').addEventListener('click', saveEntry);
+            // على الموبايل الضغطة على «حفظ الوجبة» كانت بتضيع: لمس الزرار بيشيل الفوكس من خانة الصنف،
+            // فقايمة الاقتراحات بتتقفل والزرار بيتحرك لفوق قبل ما الإصبع يتشال، فالضغطة بتقع على الفاضي.
+            // الحل: نحسب الصنف المكتوب وننفّذ على أول لمسة (pointerdown)، والـclick فاضل للكيبورد.
+            let entryPressAt = 0;
+            function commitFocusedRow() {
+                const ae = document.activeElement;
+                const row = ae && ae.closest ? ae.closest('#itemsTable [data-row]') : null;
+                if (!entry || !row) return;
+                const i = Number(row.dataset.row);
+                const r = entry.rows[i];
+                if (r && ae.dataset && ae.dataset.f === 'name') { r.sugOpen = false; resolveName(i); }
+            }
+            function entryPress(action) {
+                if (!entry) return;
+                const now = Date.now();
+                if (now - entryPressAt < 500) return;
+                entryPressAt = now;
+                commitFocusedRow();
+                action();
+            }
+            const pressSaveEntry = () => entryPress(saveEntry);
+            const pressAddRow = () => entryPress(addItemRow);
+            $('entrySaveBtn').addEventListener('pointerdown', (e) => { if (!e.button) pressSaveEntry(); });
+            $('entrySaveBtn').addEventListener('click', pressSaveEntry);
+            $('addRowBtn').addEventListener('pointerdown', (e) => { if (!e.button) pressAddRow(); });
+            $('addRowBtn').addEventListener('click', pressAddRow);
             $('entryCancelBtn').addEventListener('click', closeEntry);
             $('entryCloseBtn').addEventListener('click', closeEntry);
             $('targetsBtn').addEventListener('click', openTargets);
