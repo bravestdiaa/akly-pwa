@@ -1874,7 +1874,7 @@
                 if (!syncConfigured()) { syncStatusEl.classList.add('hidden'); syncStatusEl.classList.remove('flex'); return; }
                 const pending = syncQueue.length;
                 const map = {
-                    saved: ['bg-emerald-500', 'text-slate-500', 'تم الحفظ في الشيت'],
+                    saved: ['bg-emerald-500', 'text-slate-500', lastPullKept ? ('في ' + countMeals(lastPullKept) + ' على الموبايل مش في الشيت') : 'تم الحفظ في الشيت'],
                     sending: ['bg-amber-400', 'text-slate-500', 'جاري الحفظ في الشيت…'],
                     pulling: ['bg-amber-400', 'text-slate-500', 'بنجيب آخر حاجة من الشيت…'],
                     offline: ['bg-amber-400', 'text-amber-700', 'في انتظار النت' + (pending ? ' (' + pending + ')' : '')],
