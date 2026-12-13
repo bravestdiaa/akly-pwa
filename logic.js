@@ -565,7 +565,7 @@
         const known = opts.known || new Set();
         const R = new Map();
         remote.forEach((r) => { if (r && r.id) R.set(String(r.id), r); });
-        const result = [], toPush = [], dropQueued = [];
+        const result = [], toPush = [], dropQueued = [], kept = [];
         const seen = new Set();
         local.forEach((l) => {
             const id = String(l.id); seen.add(id);
@@ -577,7 +577,9 @@
             } else if (queuedUp.has(id)) {
                 result.push(l);
             } else if (known.has(id)) {
-                // كان في الشيت واتمسح من جهاز تاني
+                // كان في الشيت بس مش راجع في القايمة: بنسيب النسخة اللي على الجهاز ونعيد رفعها
+                // بدل ما نمسحها (الأكل ما يضيعش لو الشيت ما استلمهاش)
+                result.push(l); toPush.push(l); kept.push(id);
             } else if (opts.dropUntouchedSeeds && (l.source === 'seed' || l.source === 'chat') && !(Number(l.updatedAt) > 0) && R.size > 0) {
                 // القاموس الأساسي جاي من الشيت
             } else {
@@ -585,7 +587,7 @@
             }
         });
         R.forEach((r, id) => { if (!seen.has(id) && !queuedDel.has(id)) result.push(r); });
-        return { result: result, toPush: toPush, dropQueued: dropQueued, known: new Set(R.keys()) };
+        return { result: result, toPush: toPush, dropQueued: dropQueued, kept: kept, known: new Set(R.keys()) };
     }
 
     return { SEED_FOODS, MEAL_TYPES, DEFAULT_PIECE_GRAMS, pieceGrams, ACTIVITY, GOALS, RATES, toEnglishDigits, norm, parseNumber, round, splitMeal, readQuantity, matchFood, suggestFood, parsePiece, parseMeal, recompute, setValue, totals, dayTotals, addDays, weekDays, defaultMealType, progress, normalizeTarget, normalizeTargets, recipeTotals, recipePer100, suggestTargets, ensureSeeds, foodFromRow, findFoodByName, mergeById, DEFAULT_TARGETS, DEFAULT_PROFILE };

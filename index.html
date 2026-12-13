@@ -1109,6 +1109,13 @@
                 if (i === -1) meals.push(meal); else meals[i] = meal;
                 saveMeals();
                 syncEnqueue('meal', meal);
+                // لو الشيت ما استلمش الوجبة، نقولّه بدل ما يفتكر إنها اتسجلت هناك
+                if (syncConfigured()) {
+                    const savedMealId = meal.id;
+                    setTimeout(() => {
+                        if (syncQueue.some((o) => o.type === 'meal' && o.id === savedMealId)) showToast('الوجبة اتحفظت على الموبايل، بس الشيت لسه ما استلمهاش');
+                    }, 4000);
+                }
                 selDate = date;
                 const wasEdit = !!entry.id;
                 entry = null;
@@ -1811,7 +1818,7 @@
             let syncHasPassword = null, syncHasKey = null;
             let syncQueue = [];
             let syncKnown = { meal: [], food: [] };
-            let syncBusy = false, pullBusy = false, lastPull = 0;
+            let syncBusy = false, pullBusy = false, lastPull = 0, lastPullKept = 0;
             let syncState = 'idle';
             let syncAuthFailed = false;
             let syncDisconnectArmed = false;
@@ -1975,6 +1982,7 @@
                     ff.toPush.forEach((x) => syncEnqueue('food', x, null, true));
                     persistSyncQueue();
                     lastPull = Date.now();
+                    lastPullKept = (mm.kept || []).length;
                     if (!entry && !teach) renderAll();
                     setSyncState('saved');
                     if (opts.toast) showToast(opts.toast + (rMeals.length ? ' (' + countMeals(rMeals.length) + ' في الشيت)' : ''));
@@ -2315,7 +2323,7 @@
                 $('syncActiveError').classList.add('hidden');
                 const ok = await syncPull({ showError: true });
                 btn.disabled = false; btn.textContent = old;
-                if (ok) { closeSyncModal(); showToast('اتحدّث من الشيت'); }
+                if (ok) { closeSyncModal(); showToast(lastPullKept ? ('اتحدّث من الشيت — سيبت ' + countMeals(lastPullKept) + ' على الموبايل مش موجودة في الشيت') : 'اتحدّث من الشيت'); }
             });
             $('syncDisconnectBtn').addEventListener('click', disconnectSync);
             $('syncModal').addEventListener('click', (e) => { if (e.target === $('syncModal')) closeSyncModal(); });
