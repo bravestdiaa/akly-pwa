@@ -1115,6 +1115,10 @@
                     setTimeout(() => {
                         if (syncQueue.some((o) => o.type === 'meal' && o.id === savedMealId)) showToast('الوجبة اتحفظت على الموبايل، بس الشيت لسه ما استلمهاش');
                     }, 4000);
+                    // رفع ناجح ومعانا تحذير قديم؟ نتأكد من الشيت مرة ونشيل التحذير لو الوجبات رجعت
+                    setTimeout(() => {
+                        if (lastPullKept > 0 && !syncBusy && !pullBusy && syncQueue.length === 0) syncPull();
+                    }, 5000);
                 }
                 selDate = date;
                 const wasEdit = !!entry.id;
