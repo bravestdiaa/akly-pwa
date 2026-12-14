@@ -103,6 +103,15 @@
                     </button>
                 </div>
                 <div id="totalsCard"></div>
+                <div id="coachCard" class="bg-white border border-slate-200 rounded-3xl p-4 shadow-xs">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-sm font-extrabold text-slate-800">مدرب أكلي</p>
+                            <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">يقرا سجل اليوم ويعلّق على القيم وتوزيع السعرات ومواعيد الأكل وإيه الناقص.</p>
+                        </div>
+                        <button id="coachBtn" type="button" class="shrink-0 py-2.5 px-4 rounded-2xl font-extrabold text-white bg-emerald-800 hover:bg-emerald-900 transition-all">استشارة</button>
+                    </div>
+                </div>
                 <div id="mealsList" class="flex flex-col gap-3"></div>
             </section>
 
@@ -297,6 +306,22 @@
                     <button id="teachSaveBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition-all">احفظ في القاموس</button>
                     <button id="teachCancelBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">إلغاء</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة استشارة المدرب -->
+    <div id="coachModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl my-auto">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-1 text-center">استشارة المدرب</h3>
+            <p class="text-xs text-slate-500 mb-3 text-center leading-relaxed">المدرب بيقرا سجل اليوم كله ويعلّق على القيم والتوقيت وإيه الناقص.</p>
+            <label for="coachNote" class="block text-[11px] font-bold text-slate-500 mb-1">حاجة معينة تحب يركّز عليها؟ <span class="font-semibold text-slate-400">اختياري</span></label>
+            <textarea id="coachNote" rows="2" maxlength="200" placeholder="مثال: البروتين كفاية؟ ولا محتاج أزوّد إيه؟" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-400 placeholder:text-slate-300"></textarea>
+            <p id="coachError" class="hidden text-xs font-bold text-rose-600 mt-2 leading-relaxed"></p>
+            <div id="coachAnswer" class="hidden mt-3 text-sm leading-relaxed text-slate-800 bg-emerald-50 border border-emerald-100 rounded-2xl p-3"></div>
+            <div class="grid grid-cols-2 gap-3 mt-4">
+                <button id="coachAskBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition-all">اسأل المدرب</button>
+                <button id="coachCloseBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">إغلاق</button>
             </div>
         </div>
     </div>
@@ -1063,6 +1088,78 @@
                 if (navigator.onLine === false) throw Object.assign(new Error('network'), { code: 'network' });
                 try { return await syncRequest(payload, undefined, undefined, AI_TIMEOUT_MS); }
                 catch (err) { if (err.code === 'bad_token') { syncAuthFailed = true; setSyncState('auth'); } throw err; }
+            }
+            /* ---------- مدرب أكلي ---------- */
+            function coachRange(t) { return t ? (t.single ? [null, t.max] : [t.min, t.max]) : null; }
+            function coachNow() {
+                const d = new Date();
+                return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            }
+            // بنبعت سجل اليوم زي ما هو مخزّن (السيرفر بيرجع يقراه من الشيت، ودي نسخة احتياطية لو لسه ما اتزامنش)
+            function buildCoachPayload(note) {
+                const g = C.normalizeTargets(settings.targets || {});
+                const list = meals.filter((m) => m.date === selDate);
+                return {
+                    action: 'coach',
+                    date: selDate,
+                    now: selDate === today() ? coachNow() : '',
+                    note: String(note || '').trim().slice(0, 200),
+                    goal: { kcal: coachRange(g.kcal), protein: coachRange(g.protein), carbs: coachRange(g.carbs), fat: coachRange(g.fat) },
+                    meals: list
+                };
+            }
+            function coachErrorText(err) {
+                const c = err && err.code;
+                if (c === 'no_sync') return 'الاستشارة محتاجة التطبيق يكون مربوط بشيت أكلي. اربطه من «المزامنة مع جوجل شيتس» وجرّب تاني.';
+                if (c === 'no_key') return 'الاستشارة مستنية مفتاح جيميناي: من الشيت افتح قايمة «أكلي» واختار «حط مفتاح جيميناي».';
+                if (c === 'bad_key') return 'مفتاح جيميناي اللي في الشيت مش شغال. حط مفتاح جديد من قايمة «أكلي» في الشيت.';
+                if (c === 'ai_quota') return 'خلص المسموح النهارده للاستشارات. جرّب بكره.';
+                if (c === 'ai_unavailable') return 'الخدمة مشغولة دلوقتي. جرّب كمان شوية.';
+                if (c === 'timeout') return 'الرد أخد وقت أطول من اللازم. جرّب تاني بعد شوية.';
+                if (c === 'network') return 'مفيش نت دلوقتي. جرّب لما النت يرجع.';
+                if (c === 'bad_token') return 'الربط بالشيت محتاج يتجدد. افتح «المزامنة مع جوجل شيتس».';
+                if (c === 'unknown_action') return 'الاستشارة لسه مش متفعلة على السيرفر. محتاجة نشر جديد للسكريبت.';
+                return 'ماقدرناش نجيب الاستشارة دلوقتي. جرّب تاني.';
+            }
+            function renderCoachAnswer(c) {
+                let html = '';
+                if (c.summary) html += '<p class="font-extrabold text-slate-900 mb-2">' + escapeHTML(c.summary) + '</p>';
+                (c.points || []).forEach((p) => { html += '<p class="mb-1.5">• ' + escapeHTML(p) + '</p>'; });
+                if ((c.actions || []).length) {
+                    html += '<p class="mt-2 mb-1 font-extrabold text-emerald-900">الخطوة الجاية:</p>';
+                    c.actions.forEach((a) => { html += '<p class="mb-1.5">• ' + escapeHTML(a) + '</p>'; });
+                }
+                return html || '<p>مفيش تعليق دلوقتي.</p>';
+            }
+            function openCoach() {
+                $('coachError').classList.add('hidden');
+                $('coachAnswer').classList.add('hidden');
+                $('coachAnswer').innerHTML = '';
+                $('coachModal').classList.remove('hidden'); $('coachModal').classList.add('flex');
+            }
+            function closeCoach() { $('coachModal').classList.add('hidden'); $('coachModal').classList.remove('flex'); }
+            async function askCoach() {
+                const btn = $('coachAskBtn'), err = $('coachError'), ans = $('coachAnswer');
+                err.classList.add('hidden');
+                if (!meals.filter((m) => m.date === selDate).length) {
+                    err.textContent = 'مفيش أكل متسجل في اليوم ده. سجّل وجبة الأول وبعدين اطلب استشارة.';
+                    err.classList.remove('hidden');
+                    return;
+                }
+                btn.disabled = true; btn.textContent = 'بيفكر…';
+                ans.classList.add('hidden');
+                try {
+                    const d = await aiRequest(buildCoachPayload($('coachNote').value));
+                    const c = d && d.coach;
+                    if (!c) throw Object.assign(new Error('empty'), { code: 'server' });
+                    ans.innerHTML = renderCoachAnswer(c);
+                    ans.classList.remove('hidden');
+                } catch (e) {
+                    err.textContent = coachErrorText(e);
+                    err.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false; btn.textContent = 'اسأل المدرب';
+                }
             }
             function aiItemToRow(it) {
                 const row = { raw: it.name, name: it.name, foodId: null, qty: it.qty, unit: it.unit || 'جم', grams: it.grams, unitName: it.unit && it.unit !== 'جم' ? it.unit : '', unitGrams: Number(it.unitGrams) || 0,
@@ -2201,6 +2298,10 @@
             $('weekNext').addEventListener('click', () => { if (weekEnd < today()) { weekEnd = C.addDays(weekEnd, 7); if (weekEnd > today()) weekEnd = today(); renderWeek(); } });
             $('weekList').addEventListener('click', (e) => { const b = e.target.closest('[data-week-day]'); if (b) { selDate = b.dataset.weekDay; setView('day'); } });
             $('totalsCard').addEventListener('click', (e) => { if (e.target.closest('[data-open-targets]')) openTargets(); });
+            $('coachBtn').addEventListener('click', openCoach);
+            $('coachAskBtn').addEventListener('click', askCoach);
+            $('coachCloseBtn').addEventListener('click', closeCoach);
+            $('coachModal').addEventListener('click', (e) => { if (e.target === $('coachModal')) closeCoach(); });
             $('mealsList').addEventListener('click', (e) => {
                 const ed = e.target.closest('[data-meal-edit]'); const del = e.target.closest('[data-meal-del]');
                 if (ed) { const m = meals.find((x) => x.id === ed.dataset.mealEdit); if (m) openEntry(m); }
