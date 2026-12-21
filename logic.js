@@ -95,6 +95,23 @@
         { id: "chat-roumi", name: "جبنة رومي", aliases: ["رومي"], kcal: 361.1, protein: 25, carbs: 2.8, fat: 27.8, unitName: "", unitGrams: 0, source: 'chat' },
         // شاي بلبن: ملاحظاتك بتديه للكوب (80 سعرة | 3 بروتين | 8 كارب | 3.5 دهون) من غير وزن بالجرام، فالكوب هنا هو الوحدة (الحصة): القيم دي للكوب الواحد
         { id: "chat-tea-milk", name: "شاي بلبن", aliases: ["شاى بلبن", "شاي باللبن", "شاى باللبن", "كوباية شاي بلبن", "كوباية شاي باللبن"], kcal: 80, protein: 3, carbs: 8, fat: 3.5, unitName: "كوب", unitGrams: 100, source: 'chat' },
+        // أطباق مصرية مطبوخة في البيت (منفصلة عن الخضار النيء أو المسلوق، وقابلة للتعديل حسب طبخ البيت)
+        { id: "egy-molokhia-cooked", name: "ملوخية مصرية مطبوخة", aliases: ["ملوخية مطبوخة", "ملوخية بالشوربة والتقلية", "ملوخية بيتي"], kcal: 65, protein: 3.5, carbs: 5.5, fat: 3.2, unitName: "طبق", unitGrams: 200, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-taro-cooked", name: "قلقاس مطبوخ", aliases: ["قلقاس بالشوربة", "قلقاس بالسلق", "قلقاس بيتي"], kcal: 115, protein: 2.5, carbs: 18, fat: 3.8, unitName: "طبق", unitGrams: 200, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-okra-cooked", name: "بامية مطبوخة بالصلصة", aliases: ["بامية مطبوخة", "بامية بالصلصة", "بامية بيتي", "طاجن بامية"], kcal: 85, protein: 2.2, carbs: 10.5, fat: 3.8, unitName: "طبق", unitGrams: 200, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-koshary", name: "كشري مصري", aliases: ["كشري", "كشرى", "كشري بيتي"], kcal: 165, protein: 5.5, carbs: 28, fat: 3.5, unitName: "طبق", unitGrams: 300, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-mahshi-cabbage", name: "محشي كرنب", aliases: ["محشى كرنب", "كرنب محشي"], kcal: 135, protein: 3.2, carbs: 21, fat: 4.2, unitName: "صباع", unitGrams: 35, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-mahshi-grape", name: "محشي ورق عنب", aliases: ["ورق عنب", "محشى ورق عنب"], kcal: 155, protein: 3.5, carbs: 22, fat: 5.8, unitName: "صباع", unitGrams: 25, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-moussaka", name: "مسقعة مصرية", aliases: ["مسقعة", "مسقعة بالصلصة"], kcal: 140, protein: 3, carbs: 12, fat: 9, unitName: "طبق", unitGrams: 200, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-white-beans", name: "فاصوليا بيضاء مطبوخة بالصلصة", aliases: ["فاصوليا بيضاء مطبوخة", "فاصوليا مطبوخة", "فاصوليا بالصلصة"], kcal: 125, protein: 6.5, carbs: 18, fat: 3, unitName: "طبق", unitGrams: 200, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-peas-carrots", name: "بسلة بالجزر مطبوخة بالصلصة", aliases: ["بسلة مطبوخة", "بسلة بالجزر", "بسلة بالصلصة"], kcal: 95, protein: 3.5, carbs: 13, fat: 3.2, unitName: "طبق", unitGrams: 200, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-potato-stew", name: "بطاطس مطبوخة بالصلصة", aliases: ["صينية بطاطس", "بطاطس بالصلصة", "بطاطس مطبوخة بيتي"], kcal: 110, protein: 2.2, carbs: 17, fat: 3.6, unitName: "طبق", unitGrams: 200, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-kofta-grilled", name: "كفتة مشوية", aliases: ["كفتة لحمة مشوية", "كفتة حاتي"], kcal: 235, protein: 19, carbs: 4, fat: 16, unitName: "صباع", unitGrams: 50, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-foul-oil", name: "فول مدمس بالزيت", aliases: ["فول بالزيت", "فول بالطحينة والزيت"], kcal: 135, protein: 7, carbs: 13, fat: 6, unitName: "طبق", unitGrams: 150, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-taameya", name: "طعمية مصرية مقلية", aliases: ["طعمية", "فلافل مقلية", "قرص طعمية"], kcal: 310, protein: 12.5, carbs: 29, fat: 16.5, unitName: "قرص", unitGrams: 30, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-bechamel", name: "مكرونة بالبشاميل", aliases: ["مكرونة بشاميل", "بشاميل"], kcal: 210, protein: 9.5, carbs: 21, fat: 9.8, unitName: "قطعة", unitGrams: 200, source: 'egyptian', seedVersion: 5 },
+        { id: "egy-rice-verm", name: "رز بالشعرية", aliases: ["أرز بالشعرية", "رز بشعرية"], kcal: 165, protein: 3, carbs: 30, fat: 3.6, unitName: "ملعقة", unitGrams: 25, source: 'egyptian', seedVersion: 5 },
+
     ].map((f) => Object.assign({ source: 'seed', updatedAt: 0 }, f)).map((f) => (f.source === 'chat' && !f.seedVersion ? Object.assign(f, { seedVersion: 4 }) : f));
 
     const MEAL_TYPES = [
@@ -360,6 +377,27 @@
         for (let i = 6; i >= 0; i--) out.push(addDays(endDate, -i));
         return out;
     }
+    /* بداية الأسبوع يوم الجمعة (الأسبوع من الجمعة للخميس، 7 أيام) */
+    function fridayStart(date) {
+        const [y, m, d] = date.split('-').map(Number);
+        const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0=الأحد .. 5=الجمعة .. 6=السبت
+        const diff = (dow - 5 + 7) % 7;
+        return addDays(date, -diff);
+    }
+    function weekDaysFri(anyDate) {
+        const start = fridayStart(anyDate);
+        const out = [];
+        for (let i = 0; i < 7; i++) out.push(addDays(start, i));
+        return out;
+    }
+    /* كل أيام الشهر الميلادي من يوم 1 لآخر يوم في نفس الشهر */
+    function monthDays(year, month) {
+        const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+        const ym = String(year) + '-' + String(month).padStart(2, '0') + '-';
+        const out = [];
+        for (let d = 1; d <= last; d++) out.push(ym + String(d).padStart(2, '0'));
+        return out;
+    }
     function defaultMealType(hour) {
         if (hour >= 4 && hour < 11) return 'breakfast';
         if (hour >= 11 && hour < 17) return 'lunch';
@@ -401,8 +439,10 @@
         let status = 'ok';
         if (v < t.min) status = 'under';
         else if (v > t.max) status = 'over';
+        const minPct = Math.round(v / Math.max(t.min, 0.001) * 100);
+        const maxPct = Math.round(v / Math.max(t.max, 0.001) * 100);
         return {
-            pct: pct, status: status,
+            pct: pct, minPct: minPct, maxPct: maxPct, status: status,
             min: t.min, max: t.max,
             remaining: toMin, // موجب = لسه محتاج للحد الأدنى
             over: overMax > 0 ? overMax : 0,
@@ -557,18 +597,25 @@
         return foods.find((f) => norm(f.name) === n || (f.aliases || []).some((a) => norm(a) === n)) || null;
     }
 
-    /* دمج نسخة الجهاز مع نسخة الشيت (لكل نوع): آخر تعديل يكسب، والحذف من جهاز تاني بيتنفذ */
+    /* دمج نسخة الجهاز مع نسخة الشيت (لكل نوع): آخر تعديل يكسب، واللي اتحذف يفضل محذوف وميرجعش تاني */
     function mergeById(local, remote, opts) {
         opts = opts || {};
         const queuedUp = opts.queuedUpserts || new Set();
         const queuedDel = opts.queuedDeletes || new Set();
+        const deletedIds = opts.deletedIds || {}; // { id: deletedAtMs }
         const known = opts.known || new Set();
         const R = new Map();
         remote.forEach((r) => { if (r && r.id) R.set(String(r.id), r); });
         const result = [], toPush = [], dropQueued = [], kept = [];
         const seen = new Set();
+        const isDeleted = (id, updatedAt) => {
+            if (queuedDel.has(id)) return true;
+            const dAt = Number(deletedIds[id]) || 0;
+            return dAt > 0 && dAt >= (Number(updatedAt) || 0);
+        };
         local.forEach((l) => {
             const id = String(l.id); seen.add(id);
+            if (isDeleted(id, l.updatedAt)) return;
             const r = R.get(id);
             if (r) {
                 const lu = Number(l.updatedAt) || 0, ru = Number(r.updatedAt) || 0;
@@ -580,15 +627,49 @@
                 // كان في الشيت بس مش راجع في القايمة: بنسيب النسخة اللي على الجهاز ونعيد رفعها
                 // بدل ما نمسحها (الأكل ما يضيعش لو الشيت ما استلمهاش)
                 result.push(l); toPush.push(l); kept.push(id);
-            } else if (opts.dropUntouchedSeeds && (l.source === 'seed' || l.source === 'chat') && !(Number(l.updatedAt) > 0) && R.size > 0) {
+            } else if (opts.dropUntouchedSeeds && (l.source === 'seed' || l.source === 'chat' || l.source === 'egyptian') && !(Number(l.updatedAt) > 0) && R.size > 0) {
                 // القاموس الأساسي جاي من الشيت
             } else {
                 result.push(l); toPush.push(l);
             }
         });
-        R.forEach((r, id) => { if (!seen.has(id) && !queuedDel.has(id)) result.push(r); });
+        R.forEach((r, id) => { if (!seen.has(id) && !isDeleted(id, r.updatedAt)) result.push(r); });
         return { result: result, toPush: toPush, dropQueued: dropQueued, kept: kept, known: new Set(R.keys()) };
     }
 
-    return { SEED_FOODS, MEAL_TYPES, DEFAULT_PIECE_GRAMS, pieceGrams, ACTIVITY, GOALS, RATES, toEnglishDigits, norm, parseNumber, round, splitMeal, readQuantity, matchFood, suggestFood, parsePiece, parseMeal, recompute, setValue, totals, dayTotals, addDays, weekDays, defaultMealType, progress, normalizeTarget, normalizeTargets, recipeTotals, recipePer100, suggestTargets, ensureSeeds, foodFromRow, findFoodByName, mergeById, DEFAULT_TARGETS, DEFAULT_PROFILE };
+    /* تحويل الكلمات العربية الشائعة للإنجليزية لتسهيل البحث في القاعدة المحلية */
+    const AR_EN_MAP = [
+        ['زبادي يوناني', 'greek yogurt'], ['زبادي', 'yogurt'], ['لبن رايب', 'buttermilk'],
+        ['لبن خالي', 'skim milk'], ['لبن', 'milk'], ['حليب', 'milk'],
+        ['بيض', 'egg'], ['بيضة', 'egg'], ['بياض بيض', 'egg white'], ['صفار بيض', 'egg yolk'],
+        ['صدر فراخ', 'chicken breast'], ['صدور فراخ', 'chicken breast'], ['فراخ', 'chicken'], ['دجاج', 'chicken'],
+        ['لحم بقري', 'beef'], ['لحمة', 'beef'], ['لحم', 'beef'], ['كبدة', 'liver'], ['ضاني', 'lamb'],
+        ['سمك', 'fish'], ['سلمون', 'salmon'], ['تونة', 'tuna'], ['جمبري', 'shrimp'], ['سردين', 'sardine'], ['ماكريل', 'mackerel'],
+        ['رز بني', 'brown rice'], ['رز', 'rice'], ['أرز', 'rice'], ['مكرونة', 'pasta'], ['شوفان', 'oats'], ['فريك', 'freekeh'], ['برغل', 'bulgur'], ['كينوا', 'quinoa'],
+        ['عيش بلدي', 'pita bread'], ['عيش', 'bread'], ['خبز', 'bread'], ['توست', 'bread'],
+        ['جبنة قريش', 'cottage cheese'], ['جبنة فيتا', 'feta cheese'], ['جبنة شيدر', 'cheddar'], ['جبنة موزاريلا', 'mozzarella'], ['جبنة', 'cheese'], ['قشطة', 'cream'],
+        ['بطاطس', 'potato'], ['بطاطا', 'sweet potato'], ['طماطم', 'tomato'], ['خيار', 'cucumber'], ['خس', 'lettuce'], ['جرجير', 'arugula'],
+        ['جزر', 'carrot'], ['بصل', 'onion'], ['ثوم', 'garlic'], ['فلفل', 'pepper'], ['كوسة', 'zucchini'], ['باذنجان', 'eggplant'],
+        ['سبانخ', 'spinach'], ['بروكلي', 'broccoli'], ['قرنبيط', 'cauliflower'], ['كرنب', 'cabbage'], ['بسلة', 'peas'], ['فاصوليا', 'beans'],
+        ['بامية', 'okra'], ['ملوخية', 'molokhiya'], ['قلقاس', 'taro'], ['بنجر', 'beet'], ['مشروم', 'mushroom'], ['فطر', 'mushroom'],
+        ['عدس', 'lentil'], ['فول', 'fava'], ['حمص', 'hummus'], ['ترمس', 'lupin'],
+        ['موز', 'banana'], ['تفاح', 'apple'], ['برتقال', 'orange'], ['فراولة', 'strawberry'], ['مانجو', 'mango'], ['عنب', 'grapes'],
+        ['بطيخ', 'watermelon'], ['رمان', 'pomegranate'], ['تمر', 'dates'], ['بلح', 'dates'], ['تين', 'fig'], ['خوخ', 'peach'], ['مشمش', 'apricot'], ['كمثرى', 'pear'], ['جوافة', 'guava'], ['كيوي', 'kiwi'], ['أفوكادو', 'avocado'],
+        ['زيت زيتون', 'olive oil'], ['زيت', 'oil'], ['سمن', 'ghee'], ['زبدة فول سوداني', 'peanut butter'], ['زبدة', 'butter'], ['طحينة', 'tahini'],
+        ['لوز', 'almonds'], ['عين جمل', 'walnuts'], ['كاجو', 'cashew'], ['فستق', 'pistachio'], ['بندق', 'hazelnut'], ['فول سوداني', 'peanuts'], ['سمسم', 'sesame'], ['شيا', 'chia'],
+        ['عسل', 'honey'], ['سكر', 'sugar'], ['شوكولاتة', 'chocolate'], ['كاكاو', 'cocoa'], ['قهوة', 'coffee'], ['شاي', 'tea'], ['عصير', 'juice'],
+        ['دقيق', 'flour'], ['مطبوخ', 'cooked'], ['مسلوق', 'boiled'], ['مشوي', 'grilled'], ['مقلي', 'fried'], ['نيء', 'raw']
+    ];
+    function arabicToEnglishTerms(q) {
+        let s = norm(q);
+        const terms = [];
+        AR_EN_MAP.forEach(([ar, en]) => {
+            if (s.indexOf(norm(ar)) !== -1) { terms.push(en); s = s.replace(norm(ar), ' '); }
+        });
+        const ascii = (q || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').trim();
+        if (ascii) terms.push(ascii);
+        return terms.join(' ').trim();
+    }
+
+    return { SEED_FOODS, MEAL_TYPES, DEFAULT_PIECE_GRAMS, pieceGrams, ACTIVITY, GOALS, RATES, toEnglishDigits, norm, parseNumber, round, splitMeal, readQuantity, matchFood, suggestFood, parsePiece, parseMeal, recompute, setValue, totals, dayTotals, addDays, weekDays, fridayStart, weekDaysFri, monthDays, defaultMealType, progress, normalizeTarget, normalizeTargets, recipeTotals, recipePer100, suggestTargets, ensureSeeds, foodFromRow, findFoodByName, mergeById, arabicToEnglishTerms, DEFAULT_TARGETS, DEFAULT_PROFILE };
 });

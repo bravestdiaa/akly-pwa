@@ -1,4 +1,4 @@
-const CACHE_NAME = 'akly-v11';
+const CACHE_NAME = 'akly-v12';
 const URLS_TO_CACHE = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const URLS_TO_CACHE = [
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
   './logic.js',
+  './myfooddata-db.json',
   './vendor/xlsx.mini.min.js'
 ];
 

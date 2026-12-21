@@ -33,7 +33,7 @@
             <header class="mb-4">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0 flex-1">
-                        <h1 class="text-2xl font-extrabold text-emerald-900 tracking-tight">أكلي</h1>
+                        <div class="flex items-center gap-2"><h1 class="text-2xl font-extrabold text-emerald-900 tracking-tight">أكلي</h1></div>
                         <div class="flex items-center gap-2">
                             <p class="min-w-0 flex-1 text-xs sm:text-sm text-slate-500 leading-snug">سجّل أكلك بالجرام أو بالعدد، واعرف سعراتك والبروتين</p>
                             <button id="installAppBtn" type="button" class="hidden shrink-0 whitespace-nowrap text-[11px] font-semibold leading-none px-2 py-1 rounded-lg transition-colors bg-[#f5ecd7] text-[#7c4a1e] border border-[#e6d8b8] hover:bg-[#efe4c4]">ثبّت التطبيق</button>
@@ -82,9 +82,10 @@
                 </a>
             </header>
 
-            <div id="viewTabs" class="grid grid-cols-3 gap-1 bg-stone-200/70 p-1 rounded-2xl mb-4" role="tablist" aria-label="العرض">
+            <div id="viewTabs" class="grid grid-cols-4 gap-1 bg-stone-200/70 p-1 rounded-2xl mb-4" role="tablist" aria-label="العرض">
                 <button type="button" data-view="day" class="view-tab py-2.5 rounded-xl text-sm font-extrabold transition-all">اليوم</button>
                 <button type="button" data-view="week" class="view-tab py-2.5 rounded-xl text-sm font-extrabold transition-all">الأسبوع</button>
+                <button type="button" data-view="month" class="view-tab py-2.5 rounded-xl text-sm font-extrabold transition-all">الشهر</button>
                 <button type="button" data-view="dict" class="view-tab py-2.5 rounded-xl text-sm font-extrabold transition-all">القاموس</button>
             </div>
 
@@ -127,7 +128,41 @@
                     </button>
                 </div>
                 <div id="weekAvg"></div>
+                <div id="weightCard"></div>
                 <div id="weekList" class="bg-white border border-slate-200 rounded-3xl p-3 flex flex-col gap-1"></div>
+            </section>
+
+            <!-- الشهر -->
+            <section id="monthView" class="hidden flex-col gap-3" aria-label="الشهر">
+                <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-2 py-1.5">
+                    <button id="monthPrev" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center" aria-label="الشهر اللي قبله">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                    <p id="monthLabel" class="text-sm font-extrabold text-slate-800 text-center"></p>
+                    <button id="monthNext" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center" aria-label="الشهر اللي بعده">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                    </button>
+                </div>
+                <div id="monthSummary"></div>
+                <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-xs">
+                    <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                        <p class="text-sm font-extrabold text-slate-800">الشكل العام للشهر</p>
+                        <div id="monthMetricTabs" class="flex gap-1 bg-stone-100 p-0.5 rounded-xl text-[11px] font-bold">
+                            <button type="button" data-mmetric="kcal" class="mmetric-btn px-2 py-1 rounded-lg">سعرات</button>
+                            <button type="button" data-mmetric="protein" class="mmetric-btn px-2 py-1 rounded-lg">بروتين</button>
+                            <button type="button" data-mmetric="carbs" class="mmetric-btn px-2 py-1 rounded-lg">كارب</button>
+                            <button type="button" data-mmetric="fat" class="mmetric-btn px-2 py-1 rounded-lg">دهون</button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] font-bold text-slate-400 mb-1.5">رسم الأعمدة اليومي</p>
+                    <div id="monthBarChart" class="w-full overflow-x-auto"></div>
+                    <p class="text-[11px] font-bold text-slate-400 mt-4 mb-1.5">الرسم الخطي اليومي</p>
+                    <div id="monthLineChart" class="w-full overflow-x-auto"></div>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-xs">
+                    <p class="text-sm font-extrabold text-slate-800 mb-1">تغيّر الوزن خلال الشهر</p>
+                    <div id="monthWeightChart" class="w-full overflow-x-auto"></div>
+                </div>
             </section>
 
             <!-- القاموس -->
@@ -135,6 +170,10 @@
                 <button id="teachBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-extrabold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 transition-all flex items-center justify-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m6-6H6" /></svg>
                     علّم التطبيق أكلة
+                </button>
+                <button id="quickLookupBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-extrabold text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition-all flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+                    اعرف قيم أكلة
                 </button>
                 <input id="dictSearch" type="search" placeholder="دوّر على أكلة…" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
                 <p id="dictCount" class="text-[11px] font-semibold text-slate-400 px-1"></p>
@@ -155,7 +194,7 @@
             </div>
             <div class="bg-white border border-slate-200 rounded-3xl p-4 flex flex-col gap-4 shadow-xs">
                 <div class="grid grid-cols-2 gap-2">
-                    <label class="text-xs font-bold text-slate-600">اليوم
+                    <label class="text-xs font-bold text-slate-600">اليوم <span id="entryDateFmt" class="font-bold text-emerald-700"></span>
                         <input id="entryDate" type="date" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-emerald-400">
                     </label>
                     <label class="text-xs font-bold text-slate-600">الساعة
@@ -167,9 +206,10 @@
                         <span class="text-xs font-bold text-slate-600">كلت إيه؟</span>
                         <span class="text-[11px] text-slate-400">صنف في كل سطر</span>
                     </div>
-                    <div class="grid gap-1.5 mb-1 px-0.5 text-[10px] font-bold text-slate-400" style="grid-template-columns:2.75rem 3.6rem minmax(0,1fr) 1.75rem">
+                    <div class="grid gap-1.5 mb-1 px-0.5 text-[10px] font-bold text-slate-400" style="grid-template-columns:2.6rem 4.2rem 3.1rem minmax(0,1fr) 1.5rem">
                         <span class="text-center">الكمية</span>
                         <span class="text-center">الوحدة</span>
+                        <span class="text-center" title="وزن الوحدة بالجرام (اختياري)">وزن</span>
                         <span class="px-1">الصنف</span>
                         <span aria-hidden="true"></span>
                     </div>
@@ -183,9 +223,12 @@
             <div id="entryTotals" class="mt-3 bg-emerald-900 text-white rounded-2xl px-4 py-3"></div>
 
             <p id="entryError" class="hidden mt-3 text-xs font-bold text-rose-600"></p>
-            <div class="grid grid-cols-2 gap-3 mt-4">
-                <button id="entrySaveBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition-all disabled:opacity-40">حفظ الوجبة</button>
-                <button id="entryCancelBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">إلغاء</button>
+            <div class="flex flex-col gap-2.5 mt-4">
+                <button id="entryImpactBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-extrabold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all">أثر تناول الوجبة</button>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="entrySaveBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition-all disabled:opacity-40">حفظ الوجبة</button>
+                    <button id="entryCancelBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">إلغاء</button>
+                </div>
             </div>
         </div>
 
@@ -237,7 +280,7 @@
             </div>
 
             <div id="photoBox" class="hidden bg-white border border-slate-200 rounded-3xl p-4 mb-3">
-                <p class="text-sm text-slate-500 mb-3 leading-relaxed">صوّر جدول «القيم الغذائية» اللي على العلبة، قريب وفي نور كويس.</p>
+                <p class="text-sm text-slate-500 mb-3 leading-relaxed">صوّر جدول «القيم الغذائية» أو أضف أكتر من صورة للعلبة (زي القيم والمكونات)، قريب وفي نور كويس.</p>
                 <div class="grid grid-cols-2 gap-2">
                     <button id="cameraBtn" type="button" class="py-3 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 flex items-center justify-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><circle cx="12" cy="13" r="3" /></svg>
@@ -245,12 +288,13 @@
                     </button>
                     <button id="galleryBtn" type="button" class="py-3 rounded-2xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 flex items-center justify-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                        من الصور
+                        من الصور (متعدد)
                     </button>
                 </div>
                 <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden">
-                <input id="galleryInput" type="file" accept="image/*" class="hidden">
-                <img id="photoPreview" alt="صورة العلبة" class="hidden mt-3 w-full max-h-56 object-contain rounded-2xl bg-slate-50">
+                <input id="galleryInput" type="file" accept="image/*" multiple class="hidden">
+                <div id="photoPreviewList" class="hidden mt-3 grid grid-cols-3 gap-2"></div>
+                <button id="analyzePhotosBtn" type="button" class="hidden mt-3 w-full py-3 rounded-2xl font-extrabold text-white bg-emerald-800 hover:bg-emerald-900 transition-all">اقرأ القيم من الصور</button>
             </div>
 
             <div id="askBox" class="hidden bg-white border border-slate-200 rounded-3xl p-4 mb-3">
@@ -275,8 +319,14 @@
                 <div>
                     <p class="text-xs font-bold text-slate-600 mb-1.5">الأرقام دي لكل</p>
                     <div id="basisChips" class="grid grid-cols-2 gap-1.5">
-                        <button type="button" data-basis="100" class="basis-chip py-2 rounded-xl text-sm font-bold border transition-all">100 جم</button>
+                        <button type="button" data-basis="grams" class="basis-chip py-2 rounded-xl text-sm font-bold border transition-all">وزن بالجرام</button>
                         <button type="button" data-basis="unit" class="basis-chip py-2 rounded-xl text-sm font-bold border transition-all">وحدة واحدة</button>
+                    </div>
+                    <div id="baseGramsWrap" class="mt-2">
+                        <label class="text-xs font-bold text-slate-600">الوزن المرجعي (جم) <span class="font-semibold text-slate-400">(مثلاً 30 أو 45 أو 100)</span>
+                            <input id="tBaseGrams" type="text" inputmode="decimal" value="100" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-400">
+                        </label>
+                        <p class="text-[11px] text-slate-400 mt-1">التطبيق هيحسب تلقائياً لأي كمية تسجلها بعد كده.</p>
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
@@ -492,44 +542,146 @@
         </div>
     </div>
 
+
+    <!-- نافذة أثر تناول الوجبة (#13) -->
+    <div id="impactModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 border border-slate-100 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="text-lg font-extrabold text-slate-900">أثر تناول الوجبة</h3>
+                <button id="impactCloseBtn" type="button" class="text-sm font-bold text-slate-400 hover:text-slate-700 px-2 py-1">إغلاق</button>
+            </div>
+            <div id="impactBody" class="flex flex-col gap-3"></div>
+            <p class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-2xl px-3 py-2 mt-3">الوجبة لسه ماتسجلتش في يومك — مش هتتسجل غير لما تدوس «حفظ الوجبة».</p>
+        </div>
+    </div>
+
+    <!-- نافذة الأكلة غير الموجودة في القاموس (#7) -->
+    <div id="unknownFoodModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-5 border border-slate-100">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">أكلة مش في القاموس</h3>
+            <p id="unknownFoodText" class="text-sm text-slate-600 leading-relaxed mb-4"></p>
+            <div class="flex flex-col gap-2">
+                <button id="unknownLookupBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-extrabold text-white bg-emerald-800 hover:bg-emerald-900 transition-all">دوّر على قيمها دلوقتي</button>
+                <button id="unknownManualBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-all">اكتب القيم بنفسي</button>
+                <button id="unknownCancelBtn" type="button" class="w-full py-2.5 px-4 rounded-2xl text-sm font-bold text-slate-400 hover:text-slate-600 transition-all">رجوع</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تحديد وزن الوحدة / وحدة مخصصة (#4) -->
+    <div id="unitWeightModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-5 border border-slate-100">
+            <h3 id="unitWeightTitle" class="text-lg font-extrabold text-slate-900 mb-1.5">وزن الوحدة</h3>
+            <p id="unitWeightDesc" class="text-xs text-slate-500 leading-relaxed mb-3"></p>
+            <div id="customUnitNameWrap" class="hidden mb-3">
+                <label class="text-xs font-bold text-slate-600">اسم الوحدة
+                    <input id="customUnitNameInput" type="text" placeholder="مثلاً: مغرفة، كبشة، صباع…" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-emerald-400">
+                </label>
+            </div>
+            <label class="text-xs font-bold text-slate-600">الوزن بالجرام للوحدة الواحدة
+                <input id="unitWeightInput" type="text" inputmode="decimal" placeholder="مثلاً: 15 أو 200" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-400">
+            </label>
+            <p id="unitWeightErr" class="hidden text-xs font-bold text-rose-600 mt-2"></p>
+            <div class="grid grid-cols-2 gap-2 mt-4">
+                <button id="unitWeightSaveBtn" type="button" class="w-full py-3 rounded-2xl font-bold text-white bg-emerald-800 hover:bg-emerald-900">حفظ</button>
+                <button id="unitWeightCancelBtn" type="button" class="w-full py-3 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة اعرف قيم أكلة (#14 & #20) -->
+    <div id="lookupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 border border-slate-100 max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 id="lookupTitle" class="text-lg font-extrabold text-slate-900">اعرف قيم أكلة</h3>
+                <button id="lookupCloseBtn" type="button" class="text-sm font-bold text-slate-400 hover:text-slate-700 px-2 py-1">إغلاق</button>
+            </div>
+            <div class="grid gap-1.5 mb-1 px-0.5 text-[10px] font-bold text-slate-400" style="grid-template-columns:2.6rem 4.2rem 3.1rem minmax(0,1fr)">
+                <span class="text-center">الكمية</span>
+                <span class="text-center">الوحدة</span>
+                <span class="text-center">وزن</span>
+                <span class="px-1">الصنف</span>
+            </div>
+            <div class="grid items-center gap-1.5" style="grid-template-columns:2.6rem 4.2rem 3.1rem minmax(0,1fr)">
+                <input id="lookupQty" inputmode="decimal" value="100" aria-label="الكمية" class="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-0.5 py-2 text-center text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white">
+                <select id="lookupUnit" aria-label="الوحدة" class="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-0.5 py-2 text-center text-[11px] font-bold text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white"></select>
+                <input id="lookupUw" inputmode="decimal" disabled placeholder="—" aria-label="وزن الوحدة بالجرام (اختياري)" class="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-100 px-0.5 py-2 text-center text-xs font-bold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-emerald-400 focus:bg-white">
+                <input id="lookupInput" type="text" placeholder="اسم الصنف" aria-label="الصنف" autocomplete="off" spellcheck="false" class="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-sm text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white">
+            </div>
+            <div id="lookupCustomWrap" class="hidden mt-1.5 flex items-center gap-1.5">
+                <input id="lookupCustomUnit" maxlength="24" placeholder="اكتب اسم الوحدة الجديدة (مثلاً: طبق)" aria-label="اسم الوحدة الجديدة" class="min-w-0 flex-1 rounded-xl border border-emerald-200 bg-emerald-50/50 px-2 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-400">
+                <button id="lookupCustomOk" type="button" class="shrink-0 rounded-xl bg-emerald-800 text-white text-xs font-bold px-3 py-1.5">تمام</button>
+            </div>
+            <button id="lookupSearchBtn" type="button" class="hidden">ابحث</button>
+            <p id="lookupHint" class="text-[11px] text-slate-400 mt-2 mb-2">خانة الوزن اختيارية: لو سيبتها فاضية هنستخدم وزن الوحدة المعروف، أو وزن افتراضي هيظهر في الحساب. دوس على أي نتيجة عشان تتحسب.</p>
+            <div id="lookupResults" class="flex-1 overflow-y-auto flex flex-col gap-2 min-h-[120px]"></div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد الخروج من التطبيق (#11) -->
+    <div id="exitConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-xs w-full p-5 border border-slate-100 text-center">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">الخروج من التطبيق؟</h3>
+            <p class="text-xs text-slate-500 mb-4">هل تريد الخروج من تطبيق «أكلي»؟</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="exitYesBtn" type="button" class="w-full py-3 rounded-2xl font-extrabold text-white bg-rose-600 hover:bg-rose-700">نعم</button>
+                <button id="exitNoBtn" type="button" class="w-full py-3 rounded-2xl font-extrabold text-slate-700 bg-slate-100 hover:bg-slate-200">لا</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl transition-all text-center w-max max-w-[92vw]"></div>
 
     <script src="logic.js"></script>
     <script>
         (function () {
             const C = window.AklyCore;
-            const MEALS_KEY = 'akly_meals_v1';
+                        const MEALS_KEY = 'akly_meals_v1';
             const FOODS_KEY = 'akly_foods_v1';
             const SETTINGS_KEY = 'akly_settings_v1';
-            const VIEW_KEY = 'akly_view';
+            const WEIGHTS_KEY = 'akly_weights_v1';
+            const DELETED_MEALS_KEY = 'akly_deleted_meals_v1';
             const TYPE_LABEL = {}; C.MEAL_TYPES.forEach((t) => { TYPE_LABEL[t.key] = t.label; });
-            const SOURCE_LABEL = { seed: 'أساسي', user: 'إنت', ai: 'تقدير', label: 'من العلبة', chat: 'من شاتك' };
+            const SOURCE_LABEL = { seed: 'أساسي', user: 'من قاموسك', ai: 'تقدير', label: 'من العلبة', chat: 'من شاتك', egyptian: 'طبخ مصري', mfd_local: 'قيمة مرجعية أجنبية', mfd_online: 'قيمة مرجعية أجنبية' };
             const $ = (id) => document.getElementById(id);
 
             let meals = [];
             let foods = [];
+            let weights = [];
+            let deletedMeals = {};
             let seedsToPush = [];
             let settings = { targets: {} };
             let view = 'day';
+            let currentScreen = 'main';
             let selDate = today();
-            let weekEnd = today();
+            let weekStart = C.fridayStart(today());
+            const _nowD = new Date();
+            let monthYear = _nowD.getFullYear();
+            let monthNum = _nowD.getMonth() + 1;
+            let monthMetric = 'kcal';
 
             /* ---------- أدوات ---------- */
             function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
             function nowTime() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
             function fmt(n, d) { const v = Number(n) || 0; return v.toLocaleString('en-US', { maximumFractionDigits: d == null ? 0 : d }); }
+            function fmtDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s).replace(/-/g, '/') : String(s || ''); }
             function parseNum(s) { const n = C.parseNumber(s); return n === null || isNaN(n) ? null : n; }
             function escapeHTML(str) { const d = document.createElement('div'); d.textContent = str == null ? '' : String(str); return d.innerHTML; }
             function newId(p) { return (p || '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
             function dateObj(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
-            function dayName(s, opts) {
-                try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', opts || { weekday: 'long', day: 'numeric', month: 'long' }).format(dateObj(s)); } catch (e) { return s; }
+            function weekdayName(s) {
+                try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { weekday: 'long' }).format(dateObj(s)); } catch (e) { return ''; }
+            }
+            function monthNameAr(y, m) {
+                try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 1)); } catch (e) { return y + '/' + String(m).padStart(2, '0'); }
             }
             function dayTitle(s) {
                 const t = today();
-                if (s === t) return 'النهارده، ' + dayName(s, { day: 'numeric', month: 'long' });
-                if (s === C.addDays(t, -1)) return 'امبارح، ' + dayName(s, { day: 'numeric', month: 'long' });
-                return dayName(s);
+                const wd = weekdayName(s);
+                const df = fmtDate(s);
+                if (s === t) return 'النهارده، ' + wd + ' ' + df;
+                if (s === C.addDays(t, -1)) return 'امبارح، ' + wd + ' ' + df;
+                return wd + ' ' + df;
             }
             let toastTimer = null;
             function showToast(message) {
@@ -565,16 +717,29 @@
                 settings.targets = C.normalizeTargets(settings.targets);
                 if (!settings.targetsSet && !Object.keys(settings.targets).length) settings.targets = C.normalizeTargets(C.DEFAULT_TARGETS);
                 if (!settings.profile || typeof settings.profile !== 'object') settings.profile = Object.assign({}, C.DEFAULT_PROFILE);
-                try { const v = localStorage.getItem(VIEW_KEY); if (['day', 'week', 'dict'].indexOf(v) !== -1) view = v; } catch (e) {}
+                try {
+                    const w = JSON.parse(localStorage.getItem(WEIGHTS_KEY) || '[]');
+                    weights = Array.isArray(w) ? w.filter((x) => x && x.id && x.date && Number(x.kg) > 0) : [];
+                } catch (e) { weights = []; }
+                try {
+                    const dm = JSON.parse(localStorage.getItem(DELETED_MEALS_KEY) || '{}');
+                    const cutoff = Date.now() - 90 * 86400000;
+                    deletedMeals = {};
+                    if (dm && typeof dm === 'object') {
+                        Object.keys(dm).forEach((k) => { const ts = Number(dm[k]) || 0; if (ts > cutoff) deletedMeals[k] = ts; });
+                    }
+                } catch (e) { deletedMeals = {}; }
+                view = 'day';
             }
             function saveMeals() { try { localStorage.setItem(MEALS_KEY, JSON.stringify(meals)); } catch (e) { showToast('مفيش مساحة كفاية للحفظ على الجهاز'); } }
             function saveFoods() { try { localStorage.setItem(FOODS_KEY, JSON.stringify(foods)); } catch (e) { showToast('مفيش مساحة كفاية للحفظ على الجهاز'); } }
             function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
+            function saveWeights() { try { localStorage.setItem(WEIGHTS_KEY, JSON.stringify(weights)); } catch (e) {} }
+            function saveDeletedMeals() { try { localStorage.setItem(DELETED_MEALS_KEY, JSON.stringify(deletedMeals)); } catch (e) {} }
 
             /* ---------- العرض ---------- */
             function setView(v) {
                 view = v;
-                try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
                 renderAll();
             }
             function renderTabs() {
@@ -583,10 +748,11 @@
                     b.setAttribute('aria-selected', on ? 'true' : 'false');
                     b.className = 'view-tab py-2.5 rounded-xl text-sm font-extrabold transition-all ' + (on ? 'bg-white text-emerald-900 shadow-sm' : 'text-slate-500 hover:text-slate-800');
                 });
-                [['day', 'dayView'], ['week', 'weekView'], ['dict', 'dictView']].forEach(([k, id]) => {
+                [['day', 'dayView'], ['week', 'weekView'], ['month', 'monthView'], ['dict', 'dictView']].forEach(([k, id]) => {
                     $(id).classList.toggle('hidden', view !== k);
                     $(id).classList.toggle('flex', view === k);
                 });
+                $('addMealBtn').classList.toggle('hidden', currentScreen !== 'main' || view !== 'day');
             }
             function bar(label, value, target, unit, color, id) {
                 const p = C.progress(value, target);
@@ -605,7 +771,10 @@
                 else if (p.status === 'ok') barColor = 'bg-emerald-500';
                 // علامة الحد الأدنى على الشريط لو فيه مدى
                 const minMark = !p.single && p.max > 0 ? '<div class="absolute top-0 bottom-0 w-0.5 bg-slate-500/70" style="right:' + Math.min(100, Math.round(p.min / p.max * 100)) + '%" title="الحد الأدنى"></div>' : '';
-                return '<div id="' + id + '" data-status="' + p.status + '"><div class="flex items-center justify-between text-sm mb-1"><span class="font-bold text-slate-600">' + label + '</span>' +
+                const pctBadges = '<span class="inline-flex items-center gap-1 mr-1.5 text-[10px] font-bold">' +
+                    '<span class="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800">الأدنى ' + p.minPct + '%</span>' +
+                    '<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600">الأقصى ' + p.maxPct + '%</span></span>';
+                return '<div id="' + id + '" data-status="' + p.status + '"><div class="flex items-center justify-between gap-1 text-sm mb-1 flex-wrap"><span class="font-bold text-slate-600 flex items-center flex-wrap">' + label + pctBadges + '</span>' +
                     '<span class="font-extrabold text-slate-800"><span data-val>' + valTxt + '</span> <span class="text-xs font-semibold text-slate-400">' + goalTxt + '</span></span></div>' +
                     '<div class="relative h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="bar h-full rounded-full ' + barColor + '" style="width:' + pct + '%"></div>' + minMark + '</div>' +
                     '<p class="text-[11px] font-semibold text-slate-400 mt-0.5">' + status + '</p></div>';
@@ -645,18 +814,51 @@
                     $('mealsList').innerHTML = '<div class="text-center py-10 px-6 bg-white/60 border border-dashed border-slate-200 rounded-3xl"><p class="text-sm font-bold text-slate-500">لسه مفيش أكل متسجل ' + (selDate === today() ? 'النهارده' : 'في اليوم ده') + '</p><p class="text-xs text-slate-400 mt-1">دوس «سجّل وجبة» واكتب اللي كلته بالجرام أو بالعدد</p></div>';
                     return;
                 }
-                $('mealsList').innerHTML = list.map((m) => {
-                    const t = C.totals(m.items);
+                const dayTot = C.dayTotals(meals, selDate);
+                let rowsHtml = '';
+                list.forEach((m, mIdx) => {
+                    const items = (m.items && m.items.length) ? m.items : [{ name: '—', qty: null, unit: '', kcal: 0, protein: 0, carbs: 0, fat: 0 }];
                     const armed = deleteArmed === m.id;
-                    return '<article class="meal-card bg-white border border-slate-200 rounded-3xl p-4 shadow-xs" data-meal="' + escapeHTML(m.id) + '">' +
-                        '<div class="flex items-center justify-between gap-2 mb-1"><div class="flex items-center gap-2">' + (TYPE_LABEL[m.type] ? '<span class="text-xs font-extrabold text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded-lg">' + TYPE_LABEL[m.type] + '</span>' : '') +
-                        (m.time ? '<span class="text-xs font-semibold text-slate-400">' + escapeHTML(m.time) + '</span>' : '') + '</div>' +
-                        '<span class="text-sm font-extrabold text-slate-800">' + fmt(t.kcal) + ' سعرة</span></div>' +
-                        '<ul>' + m.items.map(itemLine).join('') + '</ul>' +
-                        '<div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-100"><span class="text-[11px] font-semibold text-slate-400">بروتين ' + fmt(t.protein, 1) + ' • كارب ' + fmt(t.carbs, 1) + ' • دهون ' + fmt(t.fat, 1) + '</span>' +
-                        '<span class="flex gap-1"><button type="button" data-meal-edit="' + escapeHTML(m.id) + '" class="text-xs font-bold text-slate-500 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100">تعديل</button>' +
-                        '<button type="button" data-meal-del="' + escapeHTML(m.id) + '" class="text-xs font-bold px-2 py-1 rounded-lg ' + (armed ? 'text-white bg-rose-500' : 'text-rose-500 hover:bg-rose-50') + '">' + (armed ? 'متأكد؟' : 'حذف') + '</button></span></div></article>';
-                }).join('');
+                    const timeTxt = m.time || '—';
+                    items.forEach((it, iIdx) => {
+                        const q = it.qty == null || it.qty === '' ? '—' : (it.unit === 'جم' ? fmt(it.qty, 1) + ' جم' : fmt(it.qty, 2) + ' ' + (it.unit || ''));
+                        const borderCls = iIdx === 0 ? (mIdx === 0 ? 'border-t border-slate-200' : 'border-t-2 border-slate-300') : 'border-t border-slate-100';
+                        rowsHtml += '<tr class="' + borderCls + ' hover:bg-stone-50/60" data-meal="' + escapeHTML(m.id) + '">';
+                        if (iIdx === 0) {
+                            rowsHtml += '<td rowspan="' + items.length + '" class="align-middle text-center px-1.5 py-2 border-l border-slate-200 bg-stone-50/70 whitespace-nowrap">' +
+                                '<div class="font-extrabold text-slate-700 text-xs">' + escapeHTML(timeTxt) + '</div>' +
+                                '<div class="flex flex-col items-center gap-1 mt-1.5">' +
+                                '<button type="button" data-meal-edit="' + escapeHTML(m.id) + '" class="text-[10px] font-bold text-slate-600 hover:text-emerald-900 bg-white border border-slate-200 px-1.5 py-0.5 rounded-md">تعديل</button>' +
+                                '<button type="button" data-meal-del="' + escapeHTML(m.id) + '" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ' + (armed ? 'text-white bg-rose-500' : 'text-rose-600 bg-rose-50 hover:bg-rose-100') + '">' + (armed ? 'متأكد؟' : 'حذف') + '</button>' +
+                                '</div></td>';
+                        }
+                        rowsHtml += '<td class="px-2 py-2 font-bold text-slate-800 border-l border-slate-100">' + escapeHTML(it.name) + '</td>' +
+                            '<td class="px-1.5 py-2 text-center text-slate-600 border-l border-slate-100 whitespace-nowrap">' + escapeHTML(q) + '</td>' +
+                            '<td class="px-1.5 py-2 text-center font-extrabold text-emerald-900 border-l border-slate-100">' + fmt(it.kcal) + '</td>' +
+                            '<td class="px-1.5 py-2 text-center font-bold text-sky-700 border-l border-slate-100">' + fmt(it.protein, 1) + '</td>' +
+                            '<td class="px-1.5 py-2 text-center font-bold text-amber-700 border-l border-slate-100">' + fmt(it.carbs, 1) + '</td>' +
+                            '<td class="px-1.5 py-2 text-center font-bold text-orange-700">' + fmt(it.fat, 1) + '</td>' +
+                            '</tr>';
+                    });
+                });
+                $('mealsList').innerHTML = '<div class="bg-white border border-slate-200 rounded-3xl shadow-xs overflow-hidden">' +
+                    '<div class="overflow-x-auto"><table class="w-full border-collapse text-[11px] sm:text-xs" aria-label="جدول وجبات اليوم">' +
+                    '<thead><tr class="bg-emerald-900 text-white text-[11px] font-extrabold">' +
+                    '<th class="py-2.5 px-1.5 text-center border-l border-emerald-800 whitespace-nowrap">وقت التسجيل</th>' +
+                    '<th class="py-2.5 px-2 text-right border-l border-emerald-800 min-w-[90px]">الصنف</th>' +
+                    '<th class="py-2.5 px-1.5 text-center border-l border-emerald-800 whitespace-nowrap">الكمية</th>' +
+                    '<th class="py-2.5 px-1.5 text-center border-l border-emerald-800">سعرات</th>' +
+                    '<th class="py-2.5 px-1.5 text-center border-l border-emerald-800">بروتين</th>' +
+                    '<th class="py-2.5 px-1.5 text-center border-l border-emerald-800">كارب</th>' +
+                    '<th class="py-2.5 px-1.5 text-center">دهون</th>' +
+                    '</tr></thead><tbody>' + rowsHtml + '</tbody>' +
+                    '<tfoot><tr class="border-t-2 border-emerald-900 bg-emerald-50 font-black text-slate-900">' +
+                    '<td colspan="3" class="py-2.5 px-2 text-center border-l border-emerald-200 text-xs sm:text-sm">الإجمالي</td>' +
+                    '<td class="py-2.5 px-1.5 text-center border-l border-emerald-200 text-emerald-900">' + fmt(dayTot.kcal) + '</td>' +
+                    '<td class="py-2.5 px-1.5 text-center border-l border-emerald-200 text-sky-800">' + fmt(dayTot.protein, 1) + '</td>' +
+                    '<td class="py-2.5 px-1.5 text-center border-l border-emerald-200 text-amber-800">' + fmt(dayTot.carbs, 1) + '</td>' +
+                    '<td class="py-2.5 px-1.5 text-center text-orange-800">' + fmt(dayTot.fat, 1) + '</td>' +
+                    '</tr></tfoot></table></div></div>';
             }
             function renderDay() {
                 $('dayLabel').textContent = dayTitle(selDate);
@@ -667,26 +869,61 @@
                 renderMeals();
             }
             function daysWord(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : (n >= 3 && n <= 10 ? n + ' أيام' : n + ' يوم'); }
+            function renderWeightCard(days) {
+                const start = days[0], end = days[6];
+                const prevStart = C.addDays(start, -7), prevEnd = C.addDays(end, -7);
+                const sorted = weights.slice().sort((a, b) => a.date.localeCompare(b.date));
+                const inWeek = sorted.filter((w) => w.date >= start && w.date <= end);
+                const inPrev = sorted.filter((w) => w.date >= prevStart && w.date <= prevEnd);
+                const curW = inWeek.length ? inWeek[inWeek.length - 1] : null;
+                const prevW = inPrev.length ? inPrev[inPrev.length - 1] : (curW ? sorted.filter((w) => w.date < start).slice(-1)[0] : null);
+                let diffHtml = '';
+                if (curW && prevW) {
+                    const diff = C.round(curW.kg - prevW.kg, 1);
+                    const cls = diff < 0 ? 'text-emerald-700 bg-emerald-50' : (diff > 0 ? 'text-amber-800 bg-amber-50' : 'text-slate-600 bg-slate-100');
+                    const txt = diff === 0 ? 'نفس وزن الأسبوع اللي قبله' : (diff > 0 ? '+' + fmt(diff, 1) : fmt(diff, 1)) + ' كجم عن الأسبوع اللي قبله';
+                    diffHtml = '<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-lg ' + cls + '">' + txt + '</span>';
+                }
+                const defDate = (today() >= start && today() <= end) ? today() : start;
+                $('weightCard').innerHTML = '<div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-xs">' +
+                    '<div class="flex items-start justify-between gap-2 mb-2"><div><p class="text-sm font-extrabold text-slate-800">وزن الأسبوع</p>' +
+                    '<p class="text-[11px] text-slate-400">الأفضل يوم الجمعة الصبح على الريق، وتقدر تسجل في أي يوم.</p></div>' +
+                    (curW ? '<div class="text-left"><p class="text-2xl font-black text-emerald-900">' + fmt(curW.kg, 1) + ' <span class="text-xs font-bold text-slate-400">كجم</span></p><p class="text-[10px] font-semibold text-slate-400">' + fmtDate(curW.date) + '</p></div>' : '<span class="text-xs font-bold text-slate-300">لسه ماتسجلش</span>') +
+                    '</div>' +
+                    (diffHtml ? '<div class="mb-2.5">' + diffHtml + '</div>' : '') +
+                    '<div class="flex items-center gap-2 flex-wrap">' +
+                    '<input id="weightKgInput" type="text" inputmode="decimal" placeholder="الوزن بالكجم" value="' + (curW ? fmt(curW.kg, 1) : '') + '" class="w-28 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-400">' +
+                    '<input id="weightDateInput" type="date" value="' + defDate + '" class="flex-1 min-w-[125px] rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-emerald-400">' +
+                    '<button id="weightSaveBtn" type="button" class="px-4 py-2 rounded-xl font-extrabold text-xs text-white bg-emerald-800 hover:bg-emerald-900">سجّل الوزن</button>' +
+                    '</div>' +
+                    (inWeek.length ? '<div class="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">' + inWeek.map((w) =>
+                        '<span class="inline-flex items-center gap-1.5 text-[11px] font-bold bg-stone-100 text-slate-700 px-2 py-1 rounded-lg">' + fmtDate(w.date) + ': ' + fmt(w.kg, 1) + ' كجم <button type="button" data-weight-del="' + escapeHTML(w.id) + '" class="text-rose-500 hover:text-rose-700 font-black" aria-label="حذف">×</button></span>'
+                    ).join('') + '</div>' : '') +
+                    '</div>';
+            }
             function renderWeek() {
-                const days = C.weekDays(weekEnd);
-                $('weekLabel').textContent = dayName(days[0], { day: 'numeric', month: 'short' }) + ' – ' + dayName(days[6], { day: 'numeric', month: 'short' });
-                $('weekNext').disabled = weekEnd >= today();
-                $('weekNext').classList.toggle('opacity-30', weekEnd >= today());
+                const days = C.weekDaysFri(weekStart);
+                $('weekLabel').textContent = fmtDate(days[0]) + ' – ' + fmtDate(days[6]) + ' (الجمعة ← الخميس)';
+                const curFri = C.fridayStart(today());
+                $('weekNext').disabled = weekStart >= curFri;
+                $('weekNext').classList.toggle('opacity-30', weekStart >= curFri);
                 const g = C.normalizeTargets(settings.targets || {});
                 const rows = days.map((d) => ({ d: d, t: C.dayTotals(meals, d), n: meals.filter((m) => m.date === d).length }));
                 const logged = rows.filter((r) => r.n > 0);
                 const kt = g.kcal || null, pt = g.protein || null;
                 const max = Math.max(kt ? kt.max : 0, ...rows.map((r) => r.t.kcal), 1);
                 const avg = logged.length ? C.totals(logged.map((r) => r.t)) : null;
-                // كام يوم اتحقق فيه الهدف (من الأيام اللي فيها أكل متسجل)
                 const hit = (key) => logged.filter((r) => { const p = C.progress(r.t[key], g[key]); return p && p.status === 'ok'; }).length;
                 const chips = [['البروتين', 'protein'], ['السعرات', 'kcal'], ['الكارب', 'carbs'], ['الدهون', 'fat']].filter(([, k]) => g[k] && logged.length).map(([l, k]) =>
                     '<span class="inline-block text-[11px] font-bold text-emerald-900 bg-emerald-50 rounded-lg px-2 py-1" data-week-hit="' + k + '">' + l + ': الهدف اتحقق في ' + hit(k) + ' من ' + logged.length + ' ' + (logged.length <= 2 || logged.length > 10 ? 'يوم' : 'أيام') + '</span>').join(' ');
                 $('weekAvg').innerHTML = '<div class="grid grid-cols-2 gap-2">' +
-                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط السعرات</p><p class="text-2xl font-black text-emerald-900" id="weekAvgKcal">' + (avg ? fmt(avg.kcal / logged.length) : '—') + '</p>' + (kt ? '<p class="text-[11px] text-slate-400">الهدف ' + (kt.single ? fmt(kt.max) : fmt(kt.min) + '–' + fmt(kt.max)) + '</p>' : '') + '</div>' +
-                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط البروتين</p><p class="text-2xl font-black text-sky-700" id="weekAvgProtein">' + (avg ? fmt(avg.protein / logged.length, 1) : '—') + '</p>' + (pt ? '<p class="text-[11px] text-slate-400">الهدف ' + (pt.single ? fmt(pt.max) : fmt(pt.min) + '–' + fmt(pt.max)) + ' جم</p>' : '') + '</div></div>' +
+                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط السعرات</p><p class="text-2xl font-black text-emerald-900" id="weekAvgKcal">' + (avg ? fmt(avg.kcal / logged.length) : '—') + '</p></div>' +
+                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط البروتين</p><p class="text-2xl font-black text-sky-700" id="weekAvgProtein">' + (avg ? fmt(avg.protein / logged.length, 1) + ' جم' : '—') + '</p></div>' +
+                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط الكارب</p><p class="text-2xl font-black text-amber-700" id="weekAvgCarbs">' + (avg ? fmt(avg.carbs / logged.length, 1) + ' جم' : '—') + '</p></div>' +
+                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط الدهون</p><p class="text-2xl font-black text-orange-700" id="weekAvgFat">' + (avg ? fmt(avg.fat / logged.length, 1) + ' جم' : '—') + '</p></div></div>' +
                     (chips ? '<div class="flex flex-wrap gap-1.5 mt-2" id="weekHits">' + chips + '</div>' : '') +
                     '<p class="text-[11px] text-slate-400 mt-1.5 px-1">' + (logged.length ? 'المتوسط من ' + daysWord(logged.length) + ' فيهم أكل متسجل' : 'مفيش أكل متسجل في الأسبوع ده') + '</p>';
+                renderWeightCard(days);
                 $('weekList').innerHTML = rows.map((r) => {
                     const w = Math.round(r.t.kcal / max * 100);
                     const kp = kt && r.n ? C.progress(r.t.kcal, kt) : null;
@@ -700,11 +937,125 @@
                     }
                     const tag = (p, label) => !p ? '' : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ' + (p.status === 'ok' ? 'text-emerald-800 bg-emerald-50' : p.status === 'over' ? 'text-rose-600 bg-rose-50' : 'text-amber-700 bg-amber-50') + '">' + label + ' ' + (p.status === 'ok' ? '✓' : p.status === 'over' ? 'زيادة' : 'ناقص') + '</span>';
                     return '<button type="button" data-week-day="' + r.d + '" class="week-row w-full text-right rounded-2xl px-2 py-2 hover:bg-slate-50">' +
-                        '<div class="flex items-center justify-between text-xs mb-1"><span class="font-bold ' + (r.d === today() ? 'text-emerald-800' : 'text-slate-600') + '">' + dayName(r.d, { weekday: 'long', day: 'numeric' }) + '</span>' +
+                        '<div class="flex items-center justify-between text-xs mb-1"><span class="font-bold ' + (r.d === today() ? 'text-emerald-800' : 'text-slate-600') + '">' + weekdayName(r.d) + ' ' + fmtDate(r.d) + '</span>' +
                         '<span class="font-bold text-slate-500">' + (r.n ? fmt(r.t.kcal) + ' سعرة • ' + fmt(r.t.protein, 1) + ' جم بروتين' : '—') + '</span></div>' +
                         '<div class="relative h-3 bg-slate-100 rounded-full overflow-hidden"><div class="bar h-full rounded-full ' + (over ? 'bg-rose-400' : 'bg-emerald-500') + '" style="width:' + w + '%"></div>' + marks + '</div>' +
                         (r.n && (kp || pp) ? '<div class="flex gap-1 mt-1">' + tag(kp, 'السعرات') + tag(pp, 'البروتين') + '</div>' : '') + '</button>';
                 }).join('');
+            }
+            /* ---------- تبويب الشهر (#10 و #18) ---------- */
+            function renderMonth() {
+                const days = C.monthDays(monthYear, monthNum);
+                const nowD = new Date();
+                const isCurMonth = monthYear === nowD.getFullYear() && monthNum === (nowD.getMonth() + 1);
+                $('monthLabel').textContent = monthNameAr(monthYear, monthNum) + ' (' + fmtDate(days[0]) + ' – ' + fmtDate(days[days.length - 1]) + ')';
+                $('monthNext').disabled = isCurMonth;
+                $('monthNext').classList.toggle('opacity-30', isCurMonth);
+                document.querySelectorAll('.mmetric-btn').forEach((b) => {
+                    const on = b.dataset.mmetric === monthMetric;
+                    b.className = 'mmetric-btn px-2 py-1 rounded-lg transition-all ' + (on ? 'bg-emerald-800 text-white' : 'text-slate-600 hover:bg-white');
+                });
+                const rows = days.map((d, idx) => ({ d: d, dayNum: idx + 1, t: C.dayTotals(meals, d), n: meals.filter((m) => m.date === d).length }));
+                const logged = rows.filter((r) => r.n > 0);
+                const avg = logged.length ? C.totals(logged.map((r) => r.t)) : null;
+                $('monthSummary').innerHTML = '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط السعرات</p><p class="text-xl font-black text-emerald-900">' + (avg ? fmt(avg.kcal / logged.length) : '—') + '</p></div>' +
+                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط البروتين</p><p class="text-xl font-black text-sky-700">' + (avg ? fmt(avg.protein / logged.length, 1) + ' جم' : '—') + '</p></div>' +
+                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط الكارب</p><p class="text-xl font-black text-amber-700">' + (avg ? fmt(avg.carbs / logged.length, 1) + ' جم' : '—') + '</p></div>' +
+                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط الدهون</p><p class="text-xl font-black text-orange-700">' + (avg ? fmt(avg.fat / logged.length, 1) + ' جم' : '—') + '</p></div></div>' +
+                    '<p class="text-[11px] text-slate-400 mt-1.5 px-1">' + (logged.length ? 'أيام فيها أكل مسجل: ' + daysWord(logged.length) + ' من ' + days.length + ' يوم' : 'مفيش أكل مسجل في الشهر ده') + '</p>';
+
+                const g = C.normalizeTargets(settings.targets || {});
+                const target = g[monthMetric] || null;
+                const vals = rows.map((r) => r.t[monthMetric] || 0);
+                const maxV = Math.max(target ? target.max * 1.15 : 0, ...vals, 10);
+                const colorMap = { kcal: '#059669', protein: '#0284c7', carbs: '#d97706', fat: '#ea580c' };
+                const strokeCol = colorMap[monthMetric] || '#059669';
+                const W = 560, H = 165, padL = 34, padR = 10, padT = 14, padB = 24;
+                const plotW = W - padL - padR, plotH = H - padT - padB;
+                const yOf = (v) => padT + plotH - (Math.max(0, v) / maxV) * plotH;
+
+                const step = plotW / days.length;
+                const barW = Math.max(4, step - 4);
+                let refLines = '';
+                if (target) {
+                    const yMax = yOf(target.max);
+                    refLines += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + yMax + '" y2="' + yMax + '" stroke="#f43f5e" stroke-dasharray="4 3" stroke-width="1"/>';
+                    if (!target.single) {
+                        const yMin = yOf(target.min);
+                        refLines += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + yMin + '" y2="' + yMin + '" stroke="#10b981" stroke-dasharray="4 3" stroke-width="1"/>';
+                    }
+                }
+                let barsSvg = '';
+                rows.forEach((r, idx) => {
+                    const x = padL + idx * step + (step - barW) / 2;
+                    const v = r.t[monthMetric] || 0;
+                    const y = yOf(v);
+                    const bh = Math.max(0, padT + plotH - y);
+                    const p = target && r.n ? C.progress(v, target) : null;
+                    const fill = !r.n ? '#e2e8f0' : (p && p.status === 'over' ? '#fb7185' : strokeCol);
+                    barsSvg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2" fill="' + fill + '"><title>' + fmtDate(r.d) + ': ' + fmt(v, monthMetric === 'kcal' ? 0 : 1) + '</title></rect>';
+                    if (r.dayNum === 1 || r.dayNum % 5 === 0 || r.dayNum === days.length) {
+                        barsSvg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="9" fill="#64748b">' + r.dayNum + '</text>';
+                    }
+                });
+                const yTicks = [0, Math.round(maxV / 2), Math.round(maxV)].map((tv) =>
+                    '<text x="' + (padL - 4) + '" y="' + (yOf(tv) + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="#94a3b8">' + fmt(tv) + '</text>'
+                ).join('');
+                $('monthBarChart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full min-w-[320px] h-auto" dir="ltr">' +
+                    '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + plotH) + '" y2="' + (padT + plotH) + '" stroke="#cbd5e1" stroke-width="1"/>' +
+                    yTicks + refLines + barsSvg + '</svg>';
+
+                const pts = [];
+                let dotsSvg = '';
+                rows.forEach((r, idx) => {
+                    const cx = padL + idx * step + step / 2;
+                    if (r.n > 0) {
+                        const v = r.t[monthMetric] || 0;
+                        const cy = yOf(v);
+                        pts.push(cx.toFixed(1) + ',' + cy.toFixed(1));
+                        dotsSvg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.2" fill="' + strokeCol + '" stroke="#fff" stroke-width="1.2"><title>' + fmtDate(r.d) + ': ' + fmt(v, monthMetric === 'kcal' ? 0 : 1) + '</title></circle>';
+                    }
+                    if (r.dayNum === 1 || r.dayNum % 5 === 0 || r.dayNum === days.length) {
+                        dotsSvg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="9" fill="#64748b">' + r.dayNum + '</text>';
+                    }
+                });
+                $('monthLineChart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full min-w-[320px] h-auto" dir="ltr">' +
+                    '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + plotH) + '" y2="' + (padT + plotH) + '" stroke="#cbd5e1" stroke-width="1"/>' +
+                    yTicks + refLines +
+                    (pts.length > 1 ? '<polyline fill="none" stroke="' + strokeCol + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="' + pts.join(' ') + '"/>' : '') +
+                    dotsSvg + '</svg>';
+
+                const mWeights = weights.filter((w) => w.date >= days[0] && w.date <= days[days.length - 1]).sort((a, b) => a.date.localeCompare(b.date));
+                if (!mWeights.length) {
+                    $('monthWeightChart').innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">مفيش أوزان متسجلة في الشهر ده. سجّل وزنك من تبويب «الأسبوع».</p>';
+                } else {
+                    const wVals = mWeights.map((w) => w.kg);
+                    const minW = Math.floor(Math.min(...wVals) - 1);
+                    const maxW = Math.ceil(Math.max(...wVals) + 1);
+                    const spanW = Math.max(maxW - minW, 1);
+                    const WH = 145, wPlotH = WH - padT - padB;
+                    const yW = (kg) => padT + wPlotH - ((kg - minW) / spanW) * wPlotH;
+                    const wPts = [];
+                    let wDots = '';
+                    mWeights.forEach((w) => {
+                        const dayIdx = Math.max(0, days.indexOf(w.date));
+                        const cx = mWeights.length === 1 ? padL + plotW / 2 : padL + (dayIdx / Math.max(days.length - 1, 1)) * plotW;
+                        const cy = yW(w.kg);
+                        wPts.push(cx.toFixed(1) + ',' + cy.toFixed(1));
+                        wDots += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4" fill="#0f766e" stroke="#fff" stroke-width="1.5"><title>' + fmtDate(w.date) + ': ' + fmt(w.kg, 1) + ' كجم</title></circle>' +
+                            '<text x="' + cx.toFixed(1) + '" y="' + (cy - 7).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">' + fmt(w.kg, 1) + '</text>' +
+                            '<text x="' + cx.toFixed(1) + '" y="' + (WH - 6) + '" text-anchor="middle" font-size="8.5" fill="#64748b">' + w.date.slice(8) + '/' + w.date.slice(5, 7) + '</text>';
+                    });
+                    const wyTicks = [minW, C.round((minW + maxW) / 2, 1), maxW].map((tv) =>
+                        '<text x="' + (padL - 4) + '" y="' + (yW(tv) + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="#94a3b8">' + fmt(tv, 1) + '</text>'
+                    ).join('');
+                    $('monthWeightChart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + WH + '" class="w-full min-w-[320px] h-auto" dir="ltr">' +
+                        '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + wPlotH) + '" y2="' + (padT + wPlotH) + '" stroke="#cbd5e1" stroke-width="1"/>' +
+                        wyTicks +
+                        (wPts.length > 1 ? '<polyline fill="none" stroke="#0f766e" stroke-width="2.4" stroke-linejoin="round" points="' + wPts.join(' ') + '"/>' : '') +
+                        wDots + '</svg>';
+                }
             }
             function foodMatchesSearch(f, q) {
                 if (!q) return true;
@@ -739,13 +1090,15 @@
                 renderTabs();
                 if (view === 'day') renderDay();
                 else if (view === 'week') renderWeek();
+                else if (view === 'month') renderMonth();
                 else renderDict();
             }
 
             /* ---------- الشاشات ---------- */
             function showScreen(name) {
+                currentScreen = name;
                 $('mainView').classList.toggle('hidden', name !== 'main');
-                $('addMealBtn').classList.toggle('hidden', name !== 'main');
+                $('addMealBtn').classList.toggle('hidden', name !== 'main' || view !== 'day');
                 ['entryView', 'teachView'].forEach((id) => {
                     $(id).classList.toggle('hidden', id !== name);
                     $(id).classList.toggle('flex', id === name);
@@ -755,34 +1108,92 @@
 
             /* ---------- تسجيل وجبة ---------- */
             let entry = null; // { id?, type? (وجبات قديمة بس), rows: [] }
-            const UNIT_CHOICES = ['', 'جم', 'واحد']; // فاضي = من غير اختيار، وبيتحسب «واحد»
-            const UNIT_LABEL = { '': '—', 'جم': 'جم', 'واحد': 'واحد' };
+            const BASE_UNITS = ['', 'جم', 'واحد', 'ملعقة', 'كوب', 'علبة', 'رغيف', 'شريحة', 'قطعة'];
+            const UNIT_LABEL = { '': '—', 'جم': 'جم', 'واحد': 'واحد', 'ملعقة': 'ملعقة', 'كوب': 'كوب', 'علبة': 'علبة', 'رغيف': 'رغيف', 'شريحة': 'شريحة', 'قطعة': 'قطعة', '__custom__': 'وحدة تانية…' };
             function blankRow() {
-                return { raw: '', name: '', foodId: null, qty: null, unit: 'جم', unitBlank: false, grams: 0, unitName: '', unitGrams: 0, pieceGrams: 0, per100: null, kcal: 0, protein: 0, carbs: 0, fat: 0 };
+                return { raw: '', name: '', foodId: null, qty: null, unit: 'جم', unitBlank: false, grams: 0, unitName: '', unitGrams: 0, pieceGrams: 0, pieceFallback: false, uw: null, customOpen: false, per100: null, kcal: 0, protein: 0, carbs: 0, fat: 0, valsOpen: false, sugOpen: false, sugList: null };
             }
-            // الوحدة في الجدول: فاضي أو جم أو واحد. الفاضي والصفوف القديمة (بيضة، رغيف...) بيتقراوا «واحد» بنفس وزنهم
-            function unitChoice(r) { if (!r) return ''; if (r.unitBlank) return ''; return r.unit === 'جم' ? 'جم' : 'واحد'; }
-            function rowUnitValue(r) { return unitChoice(r) === 'جم' ? 'جم' : 'واحد'; }
-            function rowFood(r) { return (r.foodId ? foods.find((f) => f.id === r.foodId) : null) || C.findFoodByName(foods, r.name) || null; }
-            // وزن القطعة: من الصف نفسه، وبعده القاموس، وبعده الوزن الافتراضي
-            function pieceGramsFor(r) {
-                if (Number(r.unitGrams) > 0) return Number(r.unitGrams);
-                if (Number(r.pieceGrams) > 0) return Number(r.pieceGrams);
+            function unitChoice(r) { if (!r) return ''; if (r.unitBlank) return ''; return r.unit || 'جم'; }
+            function rowUnitValue(r) { const u = unitChoice(r); return u || 'واحد'; }
+            function rowUnitChoices(r) {
+                const list = BASE_UNITS.slice();
                 const f = rowFood(r);
-                return f && Number(f.unitGrams) > 0 ? Number(f.unitGrams) : 0;
+                if (f && f.unitName && list.indexOf(f.unitName) === -1) list.push(f.unitName);
+                if (f && f.unitWeights) Object.keys(f.unitWeights).forEach((u) => { if (u && list.indexOf(u) === -1) list.push(u); });
+                if (r && r.unit && list.indexOf(r.unit) === -1) list.push(r.unit);
+                list.push('__custom__');
+                return list;
             }
+            function rowFood(r) {
+                if (!r) return null;
+                if (r.foodId) { const f = foods.find((x) => x.id === r.foodId); if (f) return f; }
+                return r.name ? C.findFoodByName(foods, r.name) : null;
+            }
+            const UNIT_DEFAULT_G = { 'ملعقة': 15, 'كوب': 240, 'علبة': 170, 'رغيف': 100, 'شريحة': 30, 'قطعة': 50, 'واحد': 100 };
+            const UNIT_SERVING_WORDS = {
+                'ملعقة': [/\btbsp\b/, /tablespoon/, /ملعقة/],
+                'كوب': [/\bcup\b/, /كوب/],
+                'علبة': [/\bcan\b/, /علبة/],
+                'رغيف': [/loaf/, /رغيف/, /\bpita\b/],
+                'شريحة': [/\bslice\b/, /شريحة/],
+                'قطعة': [/\bpiece\b/, /قطعة/],
+                'واحد': [/\bmedium\b/, /\blarge\b/, /\begg\b/, /\bunit\b/, /\bpiece\b/, /\beach\b/, /واحدة/, /حبة/]
+            };
+            function servingWeightMatch(servings, unit) {
+                const pats = UNIT_SERVING_WORDS[unit] || [new RegExp(String(unit).replace(/[.*+?^$'{}()|[\]\\]/g, '\\$&'))];
+                const list = Array.isArray(servings) ? servings : [];
+                for (let p = 0; p < pats.length; p++) {
+                    const hit = list.find((sv) => Array.isArray(sv) && Number(sv[1]) > 0 && pats[p].test(String(sv[0] || '').toLowerCase()));
+                    if (hit) return Number(hit[1]);
+                }
+                return 0;
+            }
+            function foodServings(f) {
+                if (!f) return [];
+                const out = Array.isArray(f.servings) ? f.servings.slice() : [];
+                if (f.unitName && Number(f.unitGrams) > 0) out.push([f.unitName, Number(f.unitGrams)]);
+                return out;
+            }
+            function knownUnitWeight(r, unit) {
+                const f = rowFood(r);
+                if (f && f.unitWeights && Number(f.unitWeights[unit]) > 0) return Number(f.unitWeights[unit]);
+                if (f && Number(f.unitGrams) > 0 && (unit === 'واحد' || unit === f.unitName)) return Number(f.unitGrams);
+                if (unit === 'واحد' && Number(r.pieceGrams) > 0 && r.foodId) return Number(r.pieceGrams);
+                const sv = servingWeightMatch(r.servings && r.servings.length ? r.servings : foodServings(f), unit);
+                if (sv > 0) return sv;
+                return 0;
+            }
+            function savedWeightForUnit(r, unit) { return knownUnitWeight(r, unit); }
             function applyUnit(r) {
-                const choice = unitChoice(r);
-                if (choice === 'جم') { r.unit = 'جم'; r.unitGrams = 0; r.pieceFallback = false; }
+                const choice = rowUnitValue(r);
+                if (choice === 'جم') { r.unit = 'جم'; r.unitGrams = 0; r.pieceFallback = false; r.weightSource = 'gram'; }
                 else {
-                    const known = pieceGramsFor(r);
+                    const typed = Number(r.uw) > 0 ? Number(r.uw) : 0;
+                    const known = typed ? 0 : knownUnitWeight(r, choice);
                     const f = rowFood(r);
-                    r.unit = 'واحد'; // الفاضي بيتحسب واحد، والاختيار الفاضي بيتحفظ في unitBlank
-                    r.unitGrams = known || C.DEFAULT_PIECE_GRAMS;
-                    r.pieceFallback = !known;
+                    r.unit = choice;
+                    r.unitGrams = typed || known || UNIT_DEFAULT_G[choice] || C.DEFAULT_PIECE_GRAMS;
+                    r.pieceFallback = !typed && !known;
+                    r.weightSource = typed ? 'typed' : (known ? 'known' : 'default');
                     if (f && f.unitName) r.unitName = f.unitName;
                 }
                 return C.recompute(r);
+            }
+            function weightFieldInfo(r) {
+                const u = rowUnitValue(r);
+                if (u === 'جم') return { disabled: true, value: '', placeholder: '—' };
+                const typed = Number(r.uw) > 0 ? String(C.round(r.uw, 1)) : '';
+                return { disabled: false, value: typed, placeholder: Number(r.unitGrams) > 0 ? String(C.round(r.unitGrams, 1)) : 'جم' };
+            }
+            function rememberTypedWeight(r) {
+                const u = rowUnitValue(r);
+                if (u === 'جم' || !(Number(r.uw) > 0)) return;
+                const f = rowFood(r);
+                if (!f) return;
+                if (!f.unitWeights || typeof f.unitWeights !== 'object') f.unitWeights = {};
+                f.unitWeights[u] = C.round(r.uw, 1);
+                f.updatedAt = Date.now();
+                saveFoods();
             }
             function entryMsg(text, tone) {
                 const el = $('entryMsg');
@@ -794,20 +1205,23 @@
                 entry = meal
                     ? { id: meal.id, type: meal.type || '', text: meal.text || '', rows: meal.items.map((it) => Object.assign({}, it, {
                         per100: it.per100 ? Object.assign({}, it.per100) : null,
-                        unit: it.unit && it.unit !== 'جم' ? 'واحد' : 'جم',
+                        unit: it.unit || 'جم',
                         unitBlank: false,
-                        pieceGrams: it.unit && it.unit !== 'جم' ? (Number(it.unitGrams) || 0) : 0
+                        pieceGrams: it.unit && it.unit !== 'جم' ? (Number(it.unitGrams) || 0) : 0,
+                        uw: it.unit && it.unit !== 'جم' && Number(it.unitGrams) > 0 ? Number(it.unitGrams) : null
                     })) }
                     : { id: null, type: '', text: '', rows: [blankRow()] };
-                if (entry.rows.length) entry.rows.forEach((r) => { if (rowUnitValue(r) === 'واحد') applyUnit(r); });
+                if (entry.rows.length) entry.rows.forEach((r) => applyUnit(r));
                 $('entryTitle').textContent = meal ? 'تعديل الوجبة' : 'سجّل وجبة';
-                $('entryDate').value = meal ? meal.date : (selDate || today());
+                const edVal = meal ? meal.date : (selDate || today());
+                $('entryDate').value = edVal;
+                $('entryDateFmt').textContent = '(' + fmtDate(edVal) + ')';
                 $('entryTime').value = meal ? (meal.time || '') : nowTime();
                 $('entryError').classList.add('hidden');
                 entryMsg('');
                 renderItems();
                 showScreen('entryView');
-                if (!meal) setTimeout(() => { const el = document.querySelector('#itemsTable [data-f="name"]'); if (el) el.focus(); }, 60);
+                if (!meal) setTimeout(() => { const el = document.querySelector('#itemsTable [data-f="qty"]'); if (el) el.focus(); }, 60);
             }
             function closeEntry() { entry = null; showScreen('main'); renderAll(); }
             function unitOptions(r) {
@@ -860,8 +1274,10 @@
                 const parts = [];
                 const grams = Number(r.grams) || 0;
                 const named = !!String(r.name || '').trim();
-                const per = rowUnitValue(r) === 'واحد' && Number(r.qty) > 0 && Number(r.unitGrams) > 0
-                    ? fmt(r.qty, 2) + ' × ' + fmt(r.unitGrams, 1) + ' جم' + (r.pieceFallback ? ' (وزن افتراضي)' : '')
+                const uNow = rowUnitValue(r);
+                const wNote = r.weightSource === 'default' ? ' (وزن افتراضي — تقدر تغيّره في خانة الوزن)' : '';
+                const per = uNow !== 'جم' && Number(r.qty) > 0 && Number(r.unitGrams) > 0
+                    ? fmt(r.qty, 2) + ' ' + uNow + ' × ' + fmt(r.unitGrams, 1) + ' جم' + wNote
                     : '';
                 if (grams > 0) parts.push(per ? per + ' = ' + fmt(grams, 1) + ' جم' : fmt(grams, 1) + ' جم');
                 const anyVal = Number(r.kcal) > 0 || Number(r.protein) > 0 || Number(r.carbs) > 0 || Number(r.fat) > 0;
@@ -919,13 +1335,16 @@
                     const bad = !!String(r.name || '').trim() && !r.sugOpen && !(r.grams > 0) && !(r.kcal > 0);
                     const v = (k) => String(k === 'kcal' ? Math.round(r[k] || 0) : C.round(r[k] || 0, 1));
                     return '<div class="item-row rounded-2xl border ' + (bad ? 'border-rose-200' : 'border-slate-200') + ' bg-white p-2" data-row="' + i + '">' +
-                        '<div class="grid items-center gap-1.5" style="grid-template-columns:2.75rem 3.6rem minmax(0,1fr) 1.75rem">' +
-                        '<input data-f="qty" inputmode="decimal" value="' + qty + '" aria-label="الكمية" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-1 py-2 text-center text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white">' +
-                        '<select data-f="unit" aria-label="الوحدة" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-0.5 py-2 text-center text-[11px] font-bold text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white">' +
-                        UNIT_CHOICES.map((x) => '<option value="' + x + '"' + (x === u ? ' selected' : '') + '>' + UNIT_LABEL[x] + '</option>').join('') + '</select>' +
+                        '<div class="grid items-center gap-1.5" style="grid-template-columns:2.6rem 4.2rem 3.1rem minmax(0,1fr) 1.5rem">' +
+                        '<input data-f="qty" inputmode="decimal" value="' + qty + '" aria-label="الكمية" class="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-0.5 py-2 text-center text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white">' +
+                        '<select data-f="unit" aria-label="الوحدة" class="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-0.5 py-2 text-center text-[11px] font-bold text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white">' +
+                        rowUnitChoices(r).map((x) => '<option value="' + escapeHTML(x) + '"' + (x === u && !r.customOpen ? ' selected' : '') + (x === '__custom__' && r.customOpen ? ' selected' : '') + '>' + escapeHTML(UNIT_LABEL[x] || x) + '</option>').join('') + '</select>' +
+                        (function () { const wi = weightFieldInfo(r); return '<input data-f="uw" inputmode="decimal" value="' + wi.value + '" placeholder="' + wi.placeholder + '"' + (wi.disabled ? ' disabled' : '') + ' aria-label="وزن الوحدة بالجرام (اختياري)" class="w-full min-w-0 rounded-xl border border-slate-200 px-0.5 py-2 text-center text-xs font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-semibold focus:outline-none focus:border-emerald-400 focus:bg-white ' + (wi.disabled ? 'bg-slate-100 text-slate-300 cursor-not-allowed' : 'bg-slate-50') + '">'; })() +
                         '<input data-f="name" value="' + escapeHTML(r.name) + '" placeholder="اسم الصنف" aria-label="الصنف" autocomplete="off" spellcheck="false" class="w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-sm text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white">' +
                         '<button type="button" data-remove="' + i + '" aria-label="شيل الصنف" class="w-full h-9 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-lg font-bold leading-none">×</button>' +
                         '</div>' +
+                        (r.customOpen ? '<div class="mt-1.5 flex items-center gap-1.5"><input data-f="customUnit" value="' + escapeHTML(r.customDraft || '') + '" placeholder="اكتب اسم الوحدة الجديدة (مثلاً: طبق)" maxlength="24" aria-label="اسم الوحدة الجديدة" class="min-w-0 flex-1 rounded-xl border border-emerald-200 bg-emerald-50/50 px-2 py-1.5 text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-400">' +
+                        '<button type="button" data-custom-ok="' + i + '" class="shrink-0 rounded-xl bg-emerald-800 text-white text-xs font-bold px-3 py-1.5">تمام</button></div>' : '') +
                         '<div data-sugbox class="hidden mt-1.5 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden"></div>' +
                         '<div class="flex items-start justify-between gap-2 mt-1 px-0.5">' +
                         '<p data-calc class="min-w-0 text-[10px] leading-relaxed ' + (bad ? 'text-rose-500' : 'text-slate-500') + '">' + escapeHTML(calcLine(r)) + '</p>' +
@@ -956,6 +1375,7 @@
                 row.classList.toggle('border-slate-200', !bad);
                 const c = row.querySelector('[data-calc]');
                 if (c) { c.textContent = calcLine(r); c.className = 'min-w-0 text-[10px] leading-relaxed ' + (bad ? 'text-rose-500' : 'text-slate-500'); }
+                syncWeightField(i);
                 ['kcal', 'protein', 'carbs', 'fat'].forEach((k) => {
                     const el = row.querySelector('[data-v="' + k + '"]');
                     if (el && document.activeElement !== el) el.value = String(k === 'kcal' ? Math.round(r[k] || 0) : C.round(r[k] || 0, 1));
@@ -969,6 +1389,7 @@
                 r.per100 = { kcal: food.kcal, protein: food.protein, carbs: food.carbs, fat: food.fat };
                 r.unitName = food.unitName || '';
                 r.pieceGrams = Number(food.unitGrams) || 0;
+                r.servings = Array.isArray(food.servings) ? food.servings : null;
                 r.unitGrams = 0;
                 r.edited = false;
                 r.sugOpen = false;
@@ -977,14 +1398,14 @@
             }
             function rerenderSoon() { setTimeout(() => { if (entry) renderItems(); }, 0); }
             function rerenderItems() {
-                if (entry) entry.rows.forEach((x) => { if (rowUnitValue(x) === 'واحد') applyUnit(x); });
+                if (entry) entry.rows.forEach((x) => applyUnit(x));
                 renderItems();
             }
             function addItemRow() {
                 if (!entry) return;
                 entry.rows.push(blankRow());
                 renderItems();
-                const inputs = document.querySelectorAll('#itemsTable [data-f="name"]');
+                const inputs = document.querySelectorAll('#itemsTable [data-f="qty"]');
                 const last = inputs[inputs.length - 1];
                 if (last) last.focus();
             }
@@ -1000,7 +1421,20 @@
                 const uc = unitChoice(r);
                 if (unitEl && unitEl.value !== uc) unitEl.value = uc;
                 renderSuggestions(i);
+                syncWeightField(i);
                 updateRowMeta(i);
+            }
+            function syncWeightField(i) {
+                if (!entry || !entry.rows[i]) return;
+                const row = document.querySelector('#itemsTable [data-row="' + i + '"]');
+                const wEl = row && row.querySelector('[data-f="uw"]');
+                if (!wEl) return;
+                const wi = weightFieldInfo(entry.rows[i]);
+                wEl.disabled = wi.disabled;
+                wEl.placeholder = wi.placeholder;
+                if (document.activeElement !== wEl && wEl.value !== wi.value) wEl.value = wi.value;
+                wEl.classList.toggle('bg-slate-100', wi.disabled);
+                wEl.classList.toggle('bg-slate-50', !wi.disabled);
             }
             function pickFromList(i, food) {
                 if (!entry || !food) return;
@@ -1032,6 +1466,8 @@
                 if (!r) return;
                 const f = el.dataset.f;
                 if (f === 'qty') { const n = parseNum(el.value); r.qty = n; C.recompute(r); updateRowMeta(i); return; }
+                if (f === 'uw') { const n = parseNum(el.value); r.uw = n != null && n > 0 ? n : null; applyUnit(r); updateRowMeta(i); return; }
+                if (f === 'customUnit') { r.customDraft = el.value; return; }
                 if (f === 'name') { r.name = el.value; r.sugOpen = true; renderSuggestions(i); updateRowMeta(i); return; }
                 const v = el.dataset.v;
                 if (v) { const n = parseNum(el.value); C.setValue(r, v, n == null ? 0 : n); r.edited = true; updateRowMeta(i); }
@@ -1044,13 +1480,45 @@
                 const r = entry.rows[i];
                 if (!r) return;
                 if (el.dataset.f === 'unit') {
-                    r.unitBlank = el.value === '';
-                    r.unit = el.value === 'جم' ? 'جم' : 'واحد';
+                    const chosen = el.value;
+                    if (chosen === '__custom__') {
+                        r.customOpen = true;
+                        r.customDraft = '';
+                        rerenderSoon();
+                        setTimeout(() => { const c = document.querySelector('#itemsTable [data-row="' + i + '"] [data-f="customUnit"]'); if (c) c.focus(); }, 30);
+                        return;
+                    }
+                    r.customOpen = false;
+                    r.unitBlank = chosen === '';
+                    r.unit = chosen || 'واحد';
+                    r.uw = null;
                     applyUnit(r);
+                    renderItemsKeepFocus(i, 'unit');
+                    return;
+                }
+                if (el.dataset.f === 'uw') {
+                    const n = parseNum(el.value);
+                    r.uw = n != null && n > 0 ? n : null;
+                    applyUnit(r);
+                    rememberTypedWeight(r);
                     updateRowMeta(i);
                     return;
                 }
                 if (el.dataset.f === 'name') { r.sugOpen = false; resolveName(i); }
+            }
+            function renderItemsKeepFocus(i, f) {
+                renderItems();
+                const el = document.querySelector('#itemsTable [data-row="' + i + '"] [data-f="' + f + '"]');
+                if (el && !el.disabled) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+            }
+            function commitCustomUnit(i) {
+                if (!entry || !entry.rows[i]) return;
+                const r = entry.rows[i];
+                const nm = String(r.customDraft || '').trim().slice(0, 24);
+                r.customOpen = false;
+                if (nm && nm !== 'جم') { r.unitBlank = false; r.unit = nm; r.uw = null; }
+                applyUnit(r);
+                renderItemsKeepFocus(i, rowUnitValue(r) === 'جم' ? 'name' : 'uw');
             }
             function onItemClick(e) {
                 if (!entry) return;
@@ -1065,6 +1533,7 @@
                     if (food) pickFromList(i, food);
                     return;
                 }
+                if (e.target.closest('[data-custom-ok]')) { commitCustomUnit(i); return; }
                 if (e.target.closest('[data-remove]')) { entry.rows.splice(i, 1); rerenderSoon(); return; }
                 if (e.target.closest('[data-values]')) { r.valsOpen = !r.valsOpen; rerenderSoon(); return; }
                 if (e.target.closest('[data-ai-item]')) { aiForRow(entry, i, entryMsg, rerenderItems); return; }
@@ -1118,7 +1587,7 @@
                 if (c === 'timeout') return 'الرد أخد وقت أطول من اللازم. جرّب تاني بعد شوية.';
                 if (c === 'network') return 'مفيش نت دلوقتي. جرّب لما النت يرجع.';
                 if (c === 'bad_token') return 'الربط بالشيت محتاج يتجدد. افتح «المزامنة مع جوجل شيتس».';
-                if (c === 'unknown_action') return 'الاستشارة لسه مش متفعلة على السيرفر. محتاجة نشر جديد للسكريبت.';
+                if (c === 'unknown_action') return 'الاستشارة لسه مش مفعّلة في الشيت.';
                 return 'ماقدرناش نجيب الاستشارة دلوقتي. جرّب تاني.';
             }
             function renderCoachAnswer(c) {
@@ -1181,6 +1650,11 @@
                 $('entryError').classList.add('hidden');
                 const rows = entry.rows.filter((r) => String(r.name || '').trim());
                 if (!rows.length) return entryFail('اكتب اسم صنف واحد على الأقل، ولو فيه أصناف تانية دوس «+ صنف تاني».');
+                const unknownRows = rows.filter((r) => !r.foodId && !r.per100 && !r.edited && !(Number(r.kcal) > 0));
+                if (unknownRows.length) {
+                    openUnknownFoodModal(unknownRows);
+                    return;
+                }
                 const bad = rows.find((r) => !(r.grams > 0) && !(r.kcal > 0));
                 if (bad) return entryFail('حدد كمية «' + bad.name.trim() + '» أو اكتب سعراتها.');
                 const date = $('entryDate').value || today();
@@ -1198,6 +1672,7 @@
                     r.foodId = food.id;
                     syncEnqueue('food', food);
                 });
+                rows.forEach((r) => rememberTypedWeight(r));
                 saveFoods();
                 const meal = { id: entry.id || newId('m'), date: date, time: $('entryTime').value || '', items: rows.map(cleanItem), updatedAt: now };
                 if (entry.type) meal.type = entry.type; // النوع بيتحفظ للوجبات القديمة بس، مفيش سؤال عنه في الجديد
@@ -1221,7 +1696,7 @@
                 const wasEdit = !!entry.id;
                 entry = null;
                 view = 'day';
-                try { localStorage.setItem(VIEW_KEY, 'day'); } catch (e) {}
+                
                 showScreen('main');
                 renderAll();
                 showToast(wasEdit ? 'اتعدلت الوجبة' : 'اتحفظت الوجبة: ' + fmt(C.totals(meal.items).kcal) + ' سعرة');
@@ -1229,11 +1704,13 @@
             function deleteMeal(id) {
                 if (deleteArmed !== id) { deleteArmed = id; renderMeals(); setTimeout(() => { if (deleteArmed === id) { deleteArmed = null; renderMeals(); } }, 4000); return; }
                 deleteArmed = null;
+                deletedMeals[String(id)] = Date.now();
+                saveDeletedMeals();
                 meals = meals.filter((m) => m.id !== id);
                 saveMeals();
                 syncEnqueue('meal', null, id);
                 renderAll();
-                showToast('اتمسحت الوجبة');
+                showToast('اتمسحت الوجبة ومش هترجع تاني');
             }
 
             /* ---------- الهدف ---------- */
@@ -1285,12 +1762,15 @@
                 el.className = 'mb-3 text-xs font-bold leading-relaxed rounded-2xl px-3 py-2.5 ' + (tone === 'ok' ? 'text-emerald-800 bg-emerald-50' : (tone === 'info' ? 'text-slate-600 bg-slate-100' : 'text-amber-800 bg-amber-50'));
             }
             function setBasis(b) {
-                teach.basis = b;
+                if (!teach) return;
+                const nb = (b === '100' || b === 'grams') ? 'grams' : 'unit';
+                teach.basis = nb;
                 document.querySelectorAll('.basis-chip').forEach((el) => {
-                    const on = el.dataset.basis === b;
+                    const on = el.dataset.basis === nb;
                     el.setAttribute('aria-pressed', on ? 'true' : 'false');
                     el.className = 'basis-chip py-2 rounded-xl text-sm font-bold border transition-all ' + (on ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-slate-600 border-slate-200');
                 });
+                $('baseGramsWrap').classList.toggle('hidden', nb !== 'grams');
             }
             function showTeachForm(on) { $('teachForm').classList.toggle('hidden', !on); $('teachForm').classList.toggle('flex', on); }
             function fillTeachForm(f) {
@@ -1326,13 +1806,15 @@
                 }
             }
             function openTeach(food) {
-                teach = { tab: 'manual', editId: food ? food.id : null, source: food ? food.source : 'user', basis: '100' };
+                teach = { tab: 'manual', editId: food ? food.id : null, source: food ? food.source : 'user', basis: 'grams', photos: [] };
+                $('tBaseGrams').value = '100';
+                renderTeachPhotos();
                 $('teachTitle').textContent = food ? 'تعديل أكلة' : 'علّم التطبيق أكلة';
                 // الأكلة اللي ليها مكونات تتفتح في «من المكونات» علشان تتعدل وتتحسب تاني
                 const isRecipe = !!(food && Array.isArray(food.recipe) && food.recipe.length);
                 $('teachTabs').classList.toggle('hidden', !!food && !isRecipe);
                 $('askInput').value = '';
-                $('photoPreview').classList.add('hidden');
+                renderTeachPhotos();
                 resetRecipe();
                 if (isRecipe) { showTeachForm(false); setTeachTab('recipe'); loadRecipeFromFood(food); }
                 else if (food) { fillTeachForm(food); setTeachTab('manual'); }
@@ -1628,7 +2110,7 @@
                 syncEnqueue('food', food);
                 recipe = null; teach = null;
                 view = 'dict';
-                try { localStorage.setItem(VIEW_KEY, 'dict'); } catch (e) {}
+                
                 showScreen('main');
                 renderAll();
                 showToast('اتحفظت «' + food.name + '» في القاموس: ' + fmt(food.kcal, 1) + ' سعرة لكل 100 جم');
@@ -1657,17 +2139,43 @@
                     img.src = url;
                 });
             }
-            async function handlePhoto(file) {
-                if (!file || !teach) return;
+            function renderTeachPhotos() {
+                const list = (teach && Array.isArray(teach.photos)) ? teach.photos : [];
+                const box = $('photoPreviewList');
+                const btn = $('analyzePhotosBtn');
+                if (!list.length) {
+                    box.classList.add('hidden'); box.innerHTML = '';
+                    btn.classList.add('hidden');
+                    return;
+                }
+                box.classList.remove('hidden');
+                box.innerHTML = list.map((src, idx) =>
+                    '<div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 aspect-square">' +
+                    '<img src="' + src + '" alt="صورة ' + (idx + 1) + '" class="w-full h-full object-cover">' +
+                    '<button type="button" data-photo-del="' + idx + '" aria-label="شيل الصورة" class="absolute top-1 left-1 w-6 h-6 rounded-full bg-slate-900/75 text-white text-xs font-black flex items-center justify-center">×</button></div>'
+                ).join('');
+                btn.classList.remove('hidden');
+                btn.textContent = list.length === 1 ? 'اقرأ القيم من الصورة' : 'اقرأ القيم من الصور (' + list.length + ')';
+            }
+            async function handlePhotos(fileList) {
+                if (!fileList || !fileList.length || !teach) return;
+                if (!Array.isArray(teach.photos)) teach.photos = [];
+                for (let i = 0; i < fileList.length && teach.photos.length < 6; i++) {
+                    try {
+                        const dataUrl = await compressImage(fileList[i]);
+                        teach.photos.push(dataUrl);
+                    } catch (e) { teachMsg('ماقدرناش نفتح إحدى الصور. جرّب صورة تانية.'); }
+                }
+                renderTeachPhotos();
+                teachMsg('تم إضافة الصور (' + teach.photos.length + '). تقدر تضيف صور تانية أو تدوس «اقرأ القيم».', 'ok');
+            }
+            async function analyzeTeachPhotos() {
+                if (!teach || !(teach.photos || []).length) return;
                 showTeachForm(false);
-                let dataUrl;
-                try { dataUrl = await compressImage(file); }
-                catch (e) { teachMsg('ماقدرناش نفتح الصورة دي. جرّب صورة تانية.'); return; }
-                $('photoPreview').src = dataUrl;
-                $('photoPreview').classList.remove('hidden');
-                teachMsg('بنقرا العلبة…', 'info');
+                teachMsg('بنقرا الصور…', 'info');
+                const images = teach.photos.map((d) => ({ mimeType: 'image/jpeg', imageBase64: d.split(',')[1] || '' }));
                 try {
-                    const data = await aiRequest({ action: 'analyzeLabel', mimeType: 'image/jpeg', imageBase64: dataUrl.split(',')[1] || '' });
+                    const data = await aiRequest({ action: 'analyzeLabel', mimeType: 'image/jpeg', imageBase64: images[0].imageBase64, images: images });
                     if (!teach) return;
                     const f = data.food || {};
                     teach.source = 'label';
@@ -1725,6 +2233,12 @@
                 if (teach.basis === 'unit') {
                     if (!(unitGrams > 0)) return teachFail('علشان نحسب لكل وحدة، اكتب وزن الوحدة بالجرام.');
                     ['kcal', 'protein', 'carbs', 'fat'].forEach((k) => { vals[k] = vals[k] * 100 / unitGrams; });
+                } else {
+                    const baseGrams = parseNum($('tBaseGrams').value);
+                    if (!(baseGrams > 0) || baseGrams > 5000) return teachFail('اكتب الوزن المرجعي بالجرام بشكل صحيح (مثلاً 30 أو 100).');
+                    if (baseGrams !== 100) {
+                        ['kcal', 'protein', 'carbs', 'fat'].forEach((k) => { vals[k] = vals[k] * 100 / baseGrams; });
+                    }
                 }
                 if (vals.kcal > 900 || vals.protein > 100 || vals.carbs > 100 || vals.fat > 100) return teachFail('الأرقام دي أكبر من الممكن لكل 100 جم. راجعها.');
                 if (vals.protein + vals.carbs + vals.fat > 101) return teachFail('مجموع البروتين والكارب والدهون أكبر من 100 جم. راجع الأرقام.');
@@ -1748,7 +2262,7 @@
                 const wasEdit = !!teach.editId;
                 teach = null;
                 view = 'dict';
-                try { localStorage.setItem(VIEW_KEY, 'dict'); } catch (e) {}
+                
                 $('dictSearch').value = '';
                 showScreen('main');
                 renderAll();
@@ -1788,7 +2302,7 @@
                 return 'downloaded';
             }
             async function createBackup() {
-                const data = { app: BACKUP_APP_ID, version: 1, exportedAt: new Date().toISOString(), meals: meals, foods: foods, settings: settings };
+                const data = { app: BACKUP_APP_ID, version: 2, exportedAt: new Date().toISOString(), meals: meals, foods: foods, weights: weights, deletedMeals: deletedMeals, settings: settings };
                 const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
                 const r = await shareOrDownload(blob, 'akly-backup-' + today() + '.json', ['application/json', 'text/plain']);
                 if (r !== 'cancelled') showToast('اتعملت نسخة فيها ' + countMeals(meals.length) + ' و' + countFoods(foods.length));
@@ -1830,7 +2344,7 @@
                 const m = (Array.isArray(data.meals) ? data.meals : []).map(sanitizeMeal).filter(Boolean);
                 const f = (Array.isArray(data.foods) ? data.foods : []).map(sanitizeFood).filter(Boolean);
                 if (!m.length && !f.length) { showToast('النسخة دي فاضية'); return; }
-                pendingRestore = { meals: m, foods: f, settings: data.settings && typeof data.settings === 'object' ? data.settings : null };
+                pendingRestore = { meals: m, foods: f, weights: Array.isArray(data.weights) ? data.weights : [], deletedMeals: data.deletedMeals && typeof data.deletedMeals === 'object' ? data.deletedMeals : {}, settings: data.settings && typeof data.settings === 'object' ? data.settings : null };
                 if (!meals.length) { applyRestore('replace'); return; }
                 $('restoreModalText').textContent = 'النسخة فيها ' + countMeals(m.length) + ' و' + countFoods(f.length) + '. تحب ترجعها إزاي؟';
                 openRestoreModal();
@@ -1849,6 +2363,16 @@
                 if (p.settings && p.settings.targets && mode === 'replace') { settings.targets = C.normalizeTargets(p.settings.targets); settings.targetsSet = true; saveSettings(); }
                 if (p.settings && p.settings.profile && typeof p.settings.profile === 'object' && mode === 'replace') { settings.profile = Object.assign({}, C.DEFAULT_PROFILE, p.settings.profile); saveSettings(); }
                 saveMeals(); saveFoods();
+                if (Array.isArray(p.weights) && p.weights.length) {
+                    const byDate = {};
+                    (mode === 'replace' ? [] : weights).concat(p.weights).forEach((w) => { if (w && w.id && w.date && Number(w.kg) > 0) byDate[w.date] = w; });
+                    weights = Object.keys(byDate).map((d) => byDate[d]);
+                    saveWeights();
+                }
+                if (p.deletedMeals && typeof p.deletedMeals === 'object') {
+                    Object.keys(p.deletedMeals).forEach((k) => { deletedMeals[k] = Math.max(Number(deletedMeals[k]) || 0, Number(p.deletedMeals[k]) || 0); });
+                    saveDeletedMeals();
+                }
                 // الشيت: اللي اتغير يتبعت، واللي اتشال يتمسح
                 const changed = (now, old) => now.filter((x) => { const o = old.find((y) => y.id === x.id); return !o || JSON.stringify(o) !== JSON.stringify(x); });
                 changed(meals, oldMeals).forEach((x) => syncEnqueue('meal', x, null, true));
@@ -2069,7 +2593,7 @@
                     const rMeals = (Array.isArray(data.meals) ? data.meals : []).map(sanitizeMeal).filter(Boolean);
                     const rFoods = (Array.isArray(data.foods) ? data.foods : []).map(sanitizeFood).filter(Boolean);
                     const q = (type, kind) => new Set(syncQueue.filter((o) => o.type === type && o.kind === kind).map((o) => o.id));
-                    const mm = C.mergeById(meals, rMeals, { known: new Set(syncKnown.meal), queuedUpserts: q('meal', 'upsert'), queuedDeletes: q('meal', 'delete') });
+                    const mm = C.mergeById(meals, rMeals, { known: new Set(syncKnown.meal), queuedUpserts: q('meal', 'upsert'), queuedDeletes: q('meal', 'delete'), deletedIds: deletedMeals });
                     const ff = C.mergeById(foods, rFoods, { known: new Set(syncKnown.food), queuedUpserts: q('food', 'upsert'), queuedDeletes: q('food', 'delete'), dropUntouchedSeeds: true });
                     meals = mm.result;
                     // الأكلات الأساسية الجديدة بتتضاف وقت فتح التطبيق (loadAll) وبتتحط في طابور الإرسال،
@@ -2289,13 +2813,412 @@
                 showToast('تم فصل المزامنة. أكلك باقي على الموبايل');
             }
 
+
+            /* ---------- أثر تناول الوجبة (#13) ---------- */
+            function openImpactModal() {
+                if (!entry) return;
+                commitFocusedRow();
+                const rows = entry.rows.filter((r) => String(r.name || '').trim());
+                if (!rows.length) { showToast('اكتب صنف واحد على الأقل عشان تشوف أثر الوجبة'); return; }
+                const date = $('entryDate').value || today();
+                const otherMeals = meals.filter((m) => m.date === date && m.id !== entry.id);
+                const cur = C.totals([].concat.apply([], otherMeals.map((m) => m.items || [])));
+                const mealT = C.totals(rows);
+                const proj = {
+                    kcal: Math.round(cur.kcal + mealT.kcal),
+                    protein: C.round(cur.protein + mealT.protein, 1),
+                    carbs: C.round(cur.carbs + mealT.carbs, 1),
+                    fat: C.round(cur.fat + mealT.fat, 1)
+                };
+                const g = settings.targets || {};
+                const rowsMeta = [
+                    ['السعرات', 'kcal', 'سعرة', 0],
+                    ['بروتين', 'protein', 'جم', 1],
+                    ['كارب', 'carbs', 'جم', 1],
+                    ['دهون', 'fat', 'جم', 1]
+                ];
+                $('impactBody').innerHTML = '<div class="rounded-2xl bg-emerald-900 text-white p-3 text-center">' +
+                    '<p class="text-[11px] font-bold text-emerald-200">قيم الوجبة لوحدها</p>' +
+                    '<p class="text-sm font-extrabold mt-0.5">' + fmt(mealT.kcal) + ' سعرة • بروتين ' + fmt(mealT.protein, 1) + ' • كارب ' + fmt(mealT.carbs, 1) + ' • دهون ' + fmt(mealT.fat, 1) + '</p></div>' +
+                    '<div class="flex flex-col gap-2">' +
+                    rowsMeta.map(([lbl, k, u, dec]) => {
+                        const p = C.progress(proj[k], g[k]);
+                        const pctHtml = p ? '<span class="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded-md">الأدنى ' + p.minPct + '% • الأقصى ' + p.maxPct + '%</span>' : '';
+                        const stCls = p && p.status === 'over' ? 'text-rose-600' : (p && p.status === 'ok' ? 'text-emerald-800' : 'text-slate-800');
+                        return '<div class="rounded-2xl border border-slate-200 p-2.5 flex items-center justify-between gap-2 flex-wrap">' +
+                            '<div><p class="text-xs font-extrabold text-slate-700">' + lbl + '</p><p class="text-[11px] text-slate-400">قبل: ' + fmt(cur[k], dec) + ' ' + u + ' ← بعد: <strong class="' + stCls + '">' + fmt(proj[k], dec) + ' ' + u + '</strong></p></div>' +
+                            pctHtml + '</div>';
+                    }).join('') + '</div>';
+                $('impactModal').classList.remove('hidden'); $('impactModal').classList.add('flex');
+            }
+            function closeImpactModal() { $('impactModal').classList.add('hidden'); $('impactModal').classList.remove('flex'); }
+
+            /* ---------- الأكلة غير الموجودة في القاموس (#7) ---------- */
+            let pendingUnknownRows = [];
+            function openUnknownFoodModal(uRows) {
+                pendingUnknownRows = uRows;
+                const names = uRows.map((r) => '«' + r.name.trim() + '»').join('، ');
+                $('unknownFoodText').textContent = 'الأكلة دي مش موجودة في القاموس: ' + names + '. مش هنحفظها بأصفار — تحب ندوّر على قيمها دلوقتي ولا تكتبها بنفسك؟';
+                $('unknownFoodModal').classList.remove('hidden'); $('unknownFoodModal').classList.add('flex');
+            }
+            function closeUnknownFoodModal() { $('unknownFoodModal').classList.add('hidden'); $('unknownFoodModal').classList.remove('flex'); }
+
+            /* ---------- تحديد وزن الوحدة / وحدة مخصصة (#4) ---------- */
+            let unitModalCtx = null;
+            function openUnitWeightModal(rowIdx, unitName, isCustom) {
+                if (!entry || !entry.rows[rowIdx]) return;
+                const r = entry.rows[rowIdx];
+                unitModalCtx = { rowIdx: rowIdx, unitName: unitName, isCustom: isCustom };
+                $('unitWeightErr').classList.add('hidden');
+                $('customUnitNameWrap').classList.toggle('hidden', !isCustom);
+                $('customUnitNameInput').value = '';
+                $('unitWeightInput').value = '';
+                if (isCustom) {
+                    $('unitWeightTitle').textContent = 'وحدة جديدة';
+                    $('unitWeightDesc').textContent = 'اكتب اسم الوحدة ووزنها بالجرام' + (r.name ? ' لصنف «' + r.name.trim() + '»' : '') + '، وهتتحفظ في القاموس.';
+                } else {
+                    $('unitWeightTitle').textContent = 'وزن وحدة «' + unitName + '»';
+                    $('unitWeightDesc').textContent = 'وزن 1 ' + unitName + (r.name ? ' من «' + r.name.trim() + '»' : '') + ' كام جرام؟ هنسألك مرة واحدة ونحفظها.';
+                }
+                $('unitWeightModal').classList.remove('hidden'); $('unitWeightModal').classList.add('flex');
+                setTimeout(() => { (isCustom ? $('customUnitNameInput') : $('unitWeightInput')).focus(); }, 50);
+            }
+            function closeUnitWeightModal(revert) {
+                $('unitWeightModal').classList.add('hidden'); $('unitWeightModal').classList.remove('flex');
+                if (revert && unitModalCtx && entry && entry.rows[unitModalCtx.rowIdx]) {
+                    const r = entry.rows[unitModalCtx.rowIdx];
+                    if (unitModalCtx.isCustom) { r.unit = 'جم'; r.unitBlank = false; applyUnit(r); renderItems(); }
+                }
+                unitModalCtx = null;
+            }
+            function saveUnitWeightModal() {
+                if (!unitModalCtx || !entry || !entry.rows[unitModalCtx.rowIdx]) return closeUnitWeightModal(false);
+                const r = entry.rows[unitModalCtx.rowIdx];
+                const uName = unitModalCtx.isCustom ? $('customUnitNameInput').value.trim().slice(0, 24) : unitModalCtx.unitName;
+                const g = parseNum($('unitWeightInput').value);
+                if (!uName) { $('unitWeightErr').textContent = 'اكتب اسم الوحدة الأول.'; $('unitWeightErr').classList.remove('hidden'); return; }
+                if (!(g > 0) || g > 5000) { $('unitWeightErr').textContent = 'اكتب وزن صحيح بالجرام.'; $('unitWeightErr').classList.remove('hidden'); return; }
+                r.unitBlank = false;
+                r.unit = uName;
+                r.unitGrams = g;
+                r.pieceFallback = false;
+                const f = rowFood(r);
+                if (f) {
+                    if (!f.unitWeights || typeof f.unitWeights !== 'object') f.unitWeights = {};
+                    f.unitWeights[uName] = g;
+                    if (!f.unitName) { f.unitName = uName; f.unitGrams = g; }
+                    f.updatedAt = Date.now();
+                    saveFoods();
+                    syncEnqueue('food', f);
+                }
+                C.recompute(r);
+                renderItems();
+                closeUnitWeightModal(false);
+                showToast('اتحفظ وزن 1 ' + uName + ' = ' + fmt(g, 1) + ' جم');
+            }
+
+            /* ---------- قاعدة البيانات المحلية + اعرف قيم أكلة (#14 و #20) ---------- */
+            let mfdDb = null;
+            let mfdDbPromise = null;
+            async function loadMfdDb() {
+                if (mfdDb) return mfdDb;
+                if (!mfdDbPromise) {
+                    mfdDbPromise = fetch('./myfooddata-db.json').then((res) => res.ok ? res.json() : null).then((d) => { mfdDb = d; return d; }).catch(() => null);
+                }
+                return mfdDbPromise;
+            }
+            function searchMfdLocal(query, limit) {
+                if (!mfdDb || !Array.isArray(mfdDb.f)) return [];
+                const en = C.arabicToEnglishTerms(query);
+                const rawQ = String(query || '').toLowerCase().trim();
+                const termStr = (en || rawQ).trim();
+                if (!termStr) return [];
+                const words = termStr.split(/\s+/).filter((w) => w.length >= 2);
+                if (!words.length) return [];
+                const scored = [];
+                const arr = mfdDb.f;
+                const grps = mfdDb.g || [];
+                for (let i = 0; i < arr.length; i++) {
+                    const row = arr[i];
+                    const nm = String(row[1] || '').toLowerCase();
+                    let ok = true, score = 0;
+                    for (let w = 0; w < words.length; w++) {
+                        const idx = nm.indexOf(words[w]);
+                        if (idx === -1) { ok = false; break; }
+                        const atStart = idx === 0 || !/[a-z0-9]/.test(nm[idx - 1]);
+                        const after = nm[idx + words[w].length];
+                        const plural = after === 's' && (nm[idx + words[w].length + 1] === undefined || !/[a-z0-9]/.test(nm[idx + words[w].length + 1]));
+                        const whole = after === undefined || !/[a-z0-9]/.test(after) || plural;
+                        score += (atStart ? 8 : 2) + (whole ? 8 : 0) + (idx === 0 ? 4 : 0);
+                    }
+                    if (!ok) continue;
+                    score -= Math.min(20, nm.length / 8);
+                    const baseNm = nm.replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim();
+                    if (baseNm === termStr || baseNm === termStr + 's' || baseNm + 's' === termStr || baseNm === termStr + 'es') score += 40;
+                    else if (words.length === 1 && (function (rest) { const ws = rest.split(/\s+/).filter(Boolean); return ws.length > 0 && ws.every((x) => /^(raw|nfs|cooked)$/.test(x)); })(baseNm.slice(words[0].length).replace(/^s\b/, '').trim()) && baseNm.indexOf(words[0]) === 0) score += 25;
+                    scored.push({ score: score, row: row });
+                }
+                scored.sort((a, b) => b.score - a.score);
+                return scored.slice(0, limit || 15).map((x) => {
+                    const r = x.row;
+                    return {
+                        id: 'mfd-' + r[0],
+                        name: r[1],
+                        group: grps[r[2]] || '',
+                        kcal: Number(r[3]) || 0,
+                        protein: Number(r[4]) || 0,
+                        carbs: Number(r[5]) || 0,
+                        fat: Number(r[6]) || 0,
+                        servings: Array.isArray(r[7]) ? r[7] : [],
+                        badge: 'قيمة مرجعية أجنبية',
+                        badgeCls: 'bg-slate-100 text-slate-600',
+                        tier: 3
+                    };
+                });
+            }
+
+            let lookupTargetRow = null;
+            let lastLookupItems = [];
+            let lookupSel = null;
+            let lookupUnitName = 'جم';
+            let lookupCustomUnits = [];
+            function lookupUnitChoices() {
+                const list = ['جم', 'واحد', 'ملعقة', 'كوب', 'علبة', 'رغيف', 'شريحة', 'قطعة'];
+                lookupCustomUnits.forEach((u) => { if (list.indexOf(u) === -1) list.push(u); });
+                if (lookupSel) {
+                    if (lookupSel.foodObj && lookupSel.foodObj.unitName && list.indexOf(lookupSel.foodObj.unitName) === -1) list.push(lookupSel.foodObj.unitName);
+                    if (lookupSel.foodObj && lookupSel.foodObj.unitWeights) Object.keys(lookupSel.foodObj.unitWeights).forEach((u) => { if (u && list.indexOf(u) === -1) list.push(u); });
+                }
+                if (lookupUnitName && list.indexOf(lookupUnitName) === -1) list.push(lookupUnitName);
+                list.push('__custom__');
+                return list;
+            }
+            function renderLookupUnitSelect() {
+                $('lookupUnit').innerHTML = lookupUnitChoices().map((x) => '<option value="' + escapeHTML(x) + '"' + (x === lookupUnitName ? ' selected' : '') + '>' + escapeHTML(UNIT_LABEL[x] || x) + '</option>').join('');
+            }
+            /* وزن الوحدة الواحدة في «اعرف قيم أكلة»: المكتوب، ثم المحفوظ/الحصة المطابقة، ثم الافتراضي */
+            function lookupUnitGrams(item) {
+                if (lookupUnitName === 'جم') return { g: 1, src: 'gram' };
+                const typed = parseNum($('lookupUw').value);
+                if (typed != null && typed > 0) return { g: typed, src: 'typed' };
+                const f = item && item.foodObj;
+                if (f && f.unitWeights && Number(f.unitWeights[lookupUnitName]) > 0) return { g: Number(f.unitWeights[lookupUnitName]), src: 'known' };
+                if (f && Number(f.unitGrams) > 0 && (lookupUnitName === 'واحد' || lookupUnitName === f.unitName)) return { g: Number(f.unitGrams), src: 'known' };
+                const sv = servingWeightMatch((item && item.servings) || [], lookupUnitName);
+                if (sv > 0) return { g: sv, src: 'known' };
+                return { g: UNIT_DEFAULT_G[lookupUnitName] || C.DEFAULT_PIECE_GRAMS, src: 'default' };
+            }
+            function syncLookupWeightField() {
+                const el = $('lookupUw');
+                if (lookupUnitName === 'جم') {
+                    el.disabled = true; el.placeholder = '—';
+                    el.classList.add('bg-slate-100'); el.classList.remove('bg-slate-50');
+                    return;
+                }
+                el.disabled = false;
+                el.classList.remove('bg-slate-100'); el.classList.add('bg-slate-50');
+                const w = lookupSel ? lookupUnitGrams(lookupSel) : null;
+                el.placeholder = w && w.src !== 'typed' ? String(C.round(w.g, 1)) : String(UNIT_DEFAULT_G[lookupUnitName] || 100);
+            }
+            function lookupGramsTotal() {
+                const q = parseNum($('lookupQty').value);
+                const qty = q != null && q > 0 ? q : 0;
+                const w = lookupUnitGrams(lookupSel);
+                return { qty: qty, grams: C.round(qty * w.g, 1), unitG: w.g, src: w.src };
+            }
+            function openLookupModal(initialQuery, targetRowIdx) {
+                lookupTargetRow = targetRowIdx == null ? null : targetRowIdx;
+                lookupSel = null;
+                lookupUnitName = 'جم';
+                $('lookupTitle').textContent = lookupTargetRow == null ? 'اعرف قيم أكلة' : 'دوّر على قيم الأكلة';
+                $('lookupInput').value = initialQuery || '';
+                $('lookupQty').value = '100';
+                $('lookupUw').value = '';
+                $('lookupCustomWrap').classList.add('hidden');
+                renderLookupUnitSelect();
+                syncLookupWeightField();
+                $('lookupModal').classList.remove('hidden'); $('lookupModal').classList.add('flex');
+                loadMfdDb().then(() => { if ($('lookupInput').value.trim()) runLookup(); });
+                if (initialQuery) runLookup();
+                else $('lookupResults').innerHTML = '<p class="text-xs text-slate-400 text-center py-6">اكتب اسم الصنف بالعربي أو بالإنجليزي، زي «زبادي» أو «قلقاس» أو «chicken breast»، واختار الكمية والوحدة.</p>';
+                setTimeout(() => { $('lookupQty').focus(); try { $('lookupQty').select(); } catch (e) {} }, 60);
+            }
+            function closeLookupModal() { $('lookupModal').classList.add('hidden'); $('lookupModal').classList.remove('flex'); lookupTargetRow = null; }
+            async function runLookup() {
+                const q = $('lookupInput').value.trim();
+                lookupSel = null;
+                if (!q) { $('lookupResults').innerHTML = '<p class="text-xs text-slate-400 text-center py-6">اكتب اسم الصنف للبحث.</p>'; return; }
+                const nq = C.norm(q);
+                const results = [];
+                const seen = {};
+                const push = (f, badge, cls) => {
+                    const key = C.norm(f.name);
+                    if (seen[key]) return;
+                    seen[key] = true;
+                    results.push({ id: f.id, foodObj: f, name: f.name, kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat,
+                        servings: foodServings(f), badge: badge, badgeCls: cls });
+                };
+                foods.filter((f) => f.source === 'user' || f.source === 'label' || f.source === 'chat' || f.source === 'mfd_local').forEach((f) => {
+                    if ([f.name].concat(f.aliases || []).map(C.norm).some((h) => h.indexOf(nq) !== -1)) push(f, 'من قاموسك', 'bg-sky-50 text-sky-800');
+                });
+                foods.filter((f) => f.source === 'egyptian' || f.source === 'seed').forEach((f) => {
+                    if ([f.name].concat(f.aliases || []).map(C.norm).some((h) => h.indexOf(nq) !== -1)) push(f, f.source === 'egyptian' ? 'طبخ مصري' : 'أساسي', f.source === 'egyptian' ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800');
+                });
+                if (!mfdDb) {
+                    $('lookupResults').innerHTML = '<p class="text-xs text-slate-400 text-center py-6">بنجيب القاعدة المحلية…</p>';
+                    await loadMfdDb();
+                    if ($('lookupInput').value.trim() !== q) return;
+                }
+                searchMfdLocal(q, 15).forEach((h) => { if (!seen[C.norm(h.name)]) { seen[C.norm(h.name)] = true; results.push(h); } });
+                lastLookupItems = results;
+                if (results.length) lookupSel = results[0];
+                syncLookupWeightField();
+                renderLookupResults();
+            }
+            function lookupMacroLine(it, grams) {
+                const k = grams / 100;
+                return { kcal: Math.round(it.kcal * k), protein: C.round(it.protein * k, 1), carbs: C.round(it.carbs * k, 1), fat: C.round(it.fat * k, 1) };
+            }
+            function renderLookupResults() {
+                let top = '';
+                if (lookupSel) {
+                    const t = lookupGramsTotal();
+                    const m = lookupMacroLine(lookupSel, t.grams);
+                    const unitTxt = lookupUnitName === 'جم' ? fmt(t.qty, 1) + ' جم' : fmt(t.qty, 2) + ' ' + lookupUnitName + ' × ' + fmt(t.unitG, 1) + ' جم' + (t.src === 'default' ? ' (وزن افتراضي)' : '');
+                    top = '<div id="lookupSelected" class="rounded-2xl border-2 border-emerald-700 bg-emerald-50/60 p-3">' +
+                        '<div class="flex items-start justify-between gap-2"><p class="text-sm font-extrabold text-slate-900 leading-snug">' + escapeHTML(lookupSel.name) + '</p>' +
+                        '<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-md ' + lookupSel.badgeCls + '">' + escapeHTML(lookupSel.badge) + '</span></div>' +
+                        '<p class="text-[11px] font-bold text-slate-500 mt-1">' + escapeHTML(unitTxt) + (lookupUnitName === 'جم' ? '' : ' = ' + fmt(t.grams, 1) + ' جم') + '</p>' +
+                        '<div class="grid grid-cols-4 gap-1.5 mt-2 text-center">' +
+                        '<div class="bg-white rounded-xl py-1.5"><p class="text-[10px] font-bold text-slate-400">سعرات</p><p class="text-base font-black text-emerald-900" id="lookupSelKcal">' + fmt(m.kcal) + '</p></div>' +
+                        '<div class="bg-white rounded-xl py-1.5"><p class="text-[10px] font-bold text-slate-400">بروتين</p><p class="text-base font-black text-sky-700">' + fmt(m.protein, 1) + '</p></div>' +
+                        '<div class="bg-white rounded-xl py-1.5"><p class="text-[10px] font-bold text-slate-400">كارب</p><p class="text-base font-black text-amber-700">' + fmt(m.carbs, 1) + '</p></div>' +
+                        '<div class="bg-white rounded-xl py-1.5"><p class="text-[10px] font-bold text-slate-400">دهون</p><p class="text-base font-black text-orange-700">' + fmt(m.fat, 1) + '</p></div></div>' +
+                        '<p class="text-[10px] font-semibold text-slate-500 mt-2">لكل 100 جم: ' + fmt(lookupSel.kcal, 1) + ' سعرة • بروتين ' + fmt(lookupSel.protein, 1) + ' • كارب ' + fmt(lookupSel.carbs, 1) + ' • دهون ' + fmt(lookupSel.fat, 1) + '</p>' +
+                        '<div class="flex items-center justify-end mt-2">' + lookupActionBtn(lookupSel, lastLookupItems.indexOf(lookupSel)) + '</div></div>';
+                }
+                if (!lastLookupItems.length) {
+                    $('lookupResults').innerHTML = '<div class="text-center py-6"><p class="text-xs font-bold text-slate-500">ملقيناش نتائج مطابقة بالاسم ده.</p><p class="text-[11px] text-slate-400 mt-1">جرّب تكتب اسم أبسط أو بالإنجليزي، أو علّم التطبيق الأكلة.</p></div>';
+                    return;
+                }
+                const others = lastLookupItems.map((it, idx) => ({ it: it, idx: idx })).filter((x) => x.it !== lookupSel);
+                $('lookupResults').innerHTML = top + (others.length ? '<p class="text-[11px] font-bold text-slate-400 px-1 mt-1">نتائج تانية (دوس على أي نتيجة عشان تتحسب):</p>' : '') +
+                    others.map(({ it, idx }) => {
+                        const t = Object.assign({}, it);
+                        const w = lookupUnitGrams(it);
+                        const q = parseNum($('lookupQty').value) || 0;
+                        const g = q * w.g;
+                        const m = lookupMacroLine(it, g);
+                        const svHtml = (it.servings || []).slice(0, 3).map((sv) => '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-lg bg-stone-100 text-slate-500">' + escapeHTML(sv[0]) + ' (' + fmt(sv[1], 1) + ' جم)</span>').join('');
+                        return '<div role="button" tabindex="0" data-lookup-sel="' + idx + '" class="cursor-pointer rounded-2xl border border-slate-200 p-3 bg-white hover:border-emerald-300">' +
+                            '<div class="flex items-start justify-between gap-2">' +
+                            '<p class="text-xs sm:text-sm font-extrabold text-slate-800 leading-snug">' + escapeHTML(it.name) + '</p>' +
+                            '<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-md ' + it.badgeCls + '">' + escapeHTML(it.badge) + '</span></div>' +
+                            '<p class="text-xs font-bold text-slate-600 mt-1.5">للكمية دي: <span class="text-emerald-900 font-black">' + fmt(m.kcal) + ' سعرة</span> • بروتين ' + fmt(m.protein, 1) + ' • كارب ' + fmt(m.carbs, 1) + ' • دهون ' + fmt(m.fat, 1) + '</p>' +
+                            '<p class="text-[10px] text-slate-400 mt-0.5">لكل 100 جم: ' + fmt(it.kcal, 1) + ' سعرة • بروتين ' + fmt(it.protein, 1) + ' • كارب ' + fmt(it.carbs, 1) + ' • دهون ' + fmt(it.fat, 1) + '</p>' +
+                            (svHtml ? '<div class="flex flex-wrap gap-1 mt-2">' + svHtml + '</div>' : '') +
+                            '<div class="flex items-center justify-end mt-2">' + lookupActionBtn(it, idx) + '</div></div>';
+                    }).join('');
+            }
+            function lookupActionBtn(it, idx) {
+                if (lookupTargetRow != null) return '<button type="button" data-lookup-use="' + idx + '" class="text-[11px] font-extrabold px-3 py-1 rounded-xl bg-emerald-800 text-white hover:bg-emerald-900">اختار للوجبة</button>';
+                if (!it.foodObj) return '<button type="button" data-lookup-add="' + idx + '" class="text-[11px] font-extrabold px-3 py-1 rounded-xl bg-white text-emerald-900 hover:bg-emerald-100 border border-emerald-200">+ أضف للقاموس</button>';
+                return '<span class="text-[10px] font-bold text-emerald-700">موجودة في قاموسك ✓</span>';
+            }
+            function addLookupItemToDict(item) {
+                if (!item) return null;
+                const existing = C.findFoodByName(foods, item.name);
+                if (existing) { showToast('الأكلة موجودة بالفعل في القاموس'); return existing; }
+                const sv = (item.servings && item.servings[0]) || null;
+                const food = {
+                    id: newId('f'), name: item.name.slice(0, 80), aliases: [],
+                    kcal: C.round(item.kcal, 1), protein: C.round(item.protein, 1), carbs: C.round(item.carbs, 1), fat: C.round(item.fat, 1),
+                    unitName: sv ? String(sv[0]).slice(0, 30) : '', unitGrams: sv ? Number(sv[1]) || 0 : 0,
+                    source: 'mfd_local', updatedAt: Date.now(),
+                    servings: Array.isArray(item.servings) ? item.servings.slice(0, 8) : []
+                };
+                foods.push(food);
+                saveFoods();
+                renderDict();
+                showToast('اتضافت «' + food.name + '» للقاموس');
+                return food;
+            }
+
+            /* ---------- زرار الرجوع على الموبايل (#11) ---------- */
+            let allowAppExit = false;
+            function initBackGuard() {
+                try {
+                    history.replaceState({ akly: 'root' }, '');
+                    history.pushState({ akly: 'app' }, '');
+                } catch (e) {}
+            }
+            function anyModalOpen() {
+                const ids = ['exitConfirmModal', 'impactModal', 'unknownFoodModal', 'unitWeightModal', 'lookupModal', 'coachModal', 'targetsModal', 'syncModal', 'restoreModal'];
+                for (let i = 0; i < ids.length; i++) {
+                    const el = $(ids[i]);
+                    if (el && !el.classList.contains('hidden')) return ids[i];
+                }
+                return null;
+            }
+            function closeModalById(id) {
+                if (id === 'exitConfirmModal') { $('exitConfirmModal').classList.add('hidden'); $('exitConfirmModal').classList.remove('flex'); }
+                else if (id === 'impactModal') closeImpactModal();
+                else if (id === 'unknownFoodModal') closeUnknownFoodModal();
+                else if (id === 'unitWeightModal') closeUnitWeightModal(true);
+                else if (id === 'lookupModal') closeLookupModal();
+                else if (id === 'coachModal') closeCoach();
+                else if (id === 'targetsModal') closeTargets();
+                else if (id === 'syncModal') closeSyncModal();
+                else if (id === 'restoreModal') closeRestoreModal();
+            }
+            window.addEventListener('popstate', () => {
+                if (allowAppExit) return;
+                const openM = anyModalOpen();
+                if (openM) {
+                    closeModalById(openM);
+                    try { history.pushState({ akly: 'app' }, ''); } catch (e) {}
+                    return;
+                }
+                if (currentScreen !== 'main') {
+                    if (currentScreen === 'entryView') closeEntry();
+                    else if (currentScreen === 'teachView') closeTeach();
+                    view = 'day';
+                    renderAll();
+                    try { history.pushState({ akly: 'app' }, ''); } catch (e) {}
+                    return;
+                }
+                if (view !== 'day') {
+                    setView('day');
+                    try { history.pushState({ akly: 'app' }, ''); } catch (e) {}
+                    return;
+                }
+                $('exitConfirmModal').classList.remove('hidden'); $('exitConfirmModal').classList.add('flex');
+            });
+
             /* ==================== الأحداث ==================== */
             document.querySelectorAll('.view-tab').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
             $('dayPrev').addEventListener('click', () => { selDate = C.addDays(selDate, -1); deleteArmed = null; renderDay(); });
             $('dayNext').addEventListener('click', () => { if (selDate < today()) { selDate = C.addDays(selDate, 1); deleteArmed = null; renderDay(); } });
             $('dayTodayBtn').addEventListener('click', () => { selDate = today(); renderDay(); });
-            $('weekPrev').addEventListener('click', () => { weekEnd = C.addDays(weekEnd, -7); renderWeek(); });
-            $('weekNext').addEventListener('click', () => { if (weekEnd < today()) { weekEnd = C.addDays(weekEnd, 7); if (weekEnd > today()) weekEnd = today(); renderWeek(); } });
+            $('weekPrev').addEventListener('click', () => { weekStart = C.addDays(weekStart, -7); renderWeek(); });
+            $('weekNext').addEventListener('click', () => { const curFri = C.fridayStart(today()); if (weekStart < curFri) { weekStart = C.addDays(weekStart, 7); if (weekStart > curFri) weekStart = curFri; renderWeek(); } });
+            $('monthPrev').addEventListener('click', () => { monthNum--; if (monthNum < 1) { monthNum = 12; monthYear--; } renderMonth(); });
+            $('monthNext').addEventListener('click', () => { const d = new Date(); if (monthYear < d.getFullYear() || (monthYear === d.getFullYear() && monthNum < d.getMonth() + 1)) { monthNum++; if (monthNum > 12) { monthNum = 1; monthYear++; } renderMonth(); } });
+            $('monthMetricTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-mmetric]'); if (b) { monthMetric = b.dataset.mmetric; renderMonth(); } });
+            $('weightCard').addEventListener('click', (e) => {
+                const del = e.target.closest('[data-weight-del]');
+                if (del) { weights = weights.filter((w) => w.id !== del.dataset.weightDel); saveWeights(); renderWeek(); renderMonth(); showToast('اتمسح الوزن'); return; }
+                if (e.target.closest('#weightSaveBtn')) {
+                    const kg = parseNum($('weightKgInput').value);
+                    const dt = $('weightDateInput').value || today();
+                    if (!(kg > 20 && kg < 350)) { showToast('اكتب وزن صحيح بالكجم'); return; }
+                    const existingIdx = weights.findIndex((w) => w.date === dt);
+                    const rec = { id: existingIdx !== -1 ? weights[existingIdx].id : newId('w'), date: dt, kg: C.round(kg, 1), updatedAt: Date.now() };
+                    if (existingIdx !== -1) weights[existingIdx] = rec; else weights.push(rec);
+                    saveWeights(); renderWeek(); renderMonth();
+                    showToast('اتسجل الوزن: ' + fmt(rec.kg, 1) + ' كجم (' + fmtDate(dt) + ')');
+                }
+            });
             $('weekList').addEventListener('click', (e) => { const b = e.target.closest('[data-week-day]'); if (b) { selDate = b.dataset.weekDay; setView('day'); } });
             $('totalsCard').addEventListener('click', (e) => { if (e.target.closest('[data-open-targets]')) openTargets(); });
             $('coachBtn').addEventListener('click', openCoach);
@@ -2327,13 +3250,159 @@
                 setTimeout(() => { const r = entry && entry.rows[i]; if (r) { r.sugOpen = false; renderSuggestions(i); } }, 160);
             });
             $('itemsTable').addEventListener('keydown', (e) => {
-                if (e.key !== 'Enter' || !entry || !(e.target.dataset && e.target.dataset.f === 'name')) return;
+                if (e.key !== 'Enter' || !entry) return;
+                const f = e.target.dataset && e.target.dataset.f;
                 const row = e.target.closest('[data-row]');
-                const r = row && entry.rows[Number(row.dataset.row)];
-                if (!r || !r.sugOpen || !(r.sugList || []).length) return;
+                if (!row || !f) return;
+                const idx = Number(row.dataset.row);
+                const r = entry.rows[idx];
                 e.preventDefault();
-                pickFood(r, r.sugList[0]);
-                renderItems();
+                const goNameOrWeight = () => {
+                    const wEl = row.querySelector('[data-f="uw"]');
+                    if (wEl && !wEl.disabled) { wEl.focus(); return; }
+                    const nEl = row.querySelector('[data-f="name"]');
+                    if (nEl) nEl.focus();
+                };
+                if (f === 'qty') {
+                    const uEl = row.querySelector('[data-f="unit"]');
+                    if (uEl) uEl.focus();
+                } else if (f === 'unit') {
+                    goNameOrWeight();
+                } else if (f === 'customUnit') {
+                    commitCustomUnit(idx);
+                } else if (f === 'uw') {
+                    const nEl = row.querySelector('[data-f="name"]');
+                    if (nEl) nEl.focus();
+                } else if (f === 'name') {
+                    if (r && r.sugOpen && (r.sugList || []).length) {
+                        pickFood(r, r.sugList[0]);
+                        syncRowInputs(idx);
+                    } else {
+                        if (r) r.sugOpen = false;
+                        resolveName(idx);
+                    }
+                    const nextRow = document.querySelector('#itemsTable [data-row="' + (idx + 1) + '"] [data-f="qty"]');
+                    if (nextRow) nextRow.focus();
+                    else addItemRow();
+                }
+            });
+            $('entryDate').addEventListener('change', () => { $('entryDateFmt').textContent = '(' + fmtDate($('entryDate').value) + ')'; });
+            $('entryImpactBtn').addEventListener('click', openImpactModal);
+            $('impactCloseBtn').addEventListener('click', closeImpactModal);
+            $('impactModal').addEventListener('click', (e) => { if (e.target === $('impactModal')) closeImpactModal(); });
+            $('unknownLookupBtn').addEventListener('click', () => {
+                closeUnknownFoodModal();
+                const first = pendingUnknownRows[0];
+                const idx = first && entry ? entry.rows.indexOf(first) : null;
+                openLookupModal(first ? first.name.trim() : '', idx);
+            });
+            $('unknownManualBtn').addEventListener('click', () => {
+                closeUnknownFoodModal();
+                if (pendingUnknownRows.length && entry) {
+                    const idx = entry.rows.indexOf(pendingUnknownRows[0]);
+                    if (idx !== -1) {
+                        entry.rows[idx].valsOpen = true;
+                        renderItems();
+                        setTimeout(() => { const el = document.querySelector('#itemsTable [data-row="' + idx + '"] [data-v="kcal"]'); if (el) el.focus(); }, 40);
+                    }
+                }
+            });
+            $('unknownCancelBtn').addEventListener('click', closeUnknownFoodModal);
+            $('unknownFoodModal').addEventListener('click', (e) => { if (e.target === $('unknownFoodModal')) closeUnknownFoodModal(); });
+            $('unitWeightSaveBtn').addEventListener('click', saveUnitWeightModal);
+            $('unitWeightCancelBtn').addEventListener('click', () => closeUnitWeightModal(true));
+            $('unitWeightModal').addEventListener('click', (e) => { if (e.target === $('unitWeightModal')) closeUnitWeightModal(true); });
+            $('unitWeightInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveUnitWeightModal(); } });
+            $('quickLookupBtn').addEventListener('click', () => openLookupModal('', null));
+            $('lookupCloseBtn').addEventListener('click', closeLookupModal);
+            $('lookupModal').addEventListener('click', (e) => { if (e.target === $('lookupModal')) closeLookupModal(); });
+            let lookupTimer = null;
+            $('lookupSearchBtn').addEventListener('click', runLookup);
+            $('lookupInput').addEventListener('input', () => { clearTimeout(lookupTimer); lookupTimer = setTimeout(runLookup, 220); });
+            $('lookupInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(lookupTimer); runLookup(); $('lookupInput').blur(); } });
+            $('lookupQty').addEventListener('input', () => renderLookupResults());
+            $('lookupUw').addEventListener('input', () => renderLookupResults());
+            $('lookupUnit').addEventListener('change', () => {
+                const v = $('lookupUnit').value;
+                if (v === '__custom__') {
+                    $('lookupCustomWrap').classList.remove('hidden');
+                    $('lookupCustomUnit').value = '';
+                    $('lookupCustomUnit').focus();
+                    return;
+                }
+                $('lookupCustomWrap').classList.add('hidden');
+                lookupUnitName = v || 'جم';
+                $('lookupUw').value = '';
+                if (lookupUnitName !== 'جم' && !(parseNum($('lookupQty').value) > 0)) $('lookupQty').value = '1';
+                if (lookupUnitName !== 'جم' && $('lookupQty').value === '100') $('lookupQty').value = '1';
+                if (lookupUnitName === 'جم' && $('lookupQty').value === '1') $('lookupQty').value = '100';
+                syncLookupWeightField();
+                renderLookupResults();
+            });
+            const commitLookupCustom = () => {
+                const nm = $('lookupCustomUnit').value.trim().slice(0, 24);
+                $('lookupCustomWrap').classList.add('hidden');
+                if (nm && nm !== 'جم') { if (lookupCustomUnits.indexOf(nm) === -1) lookupCustomUnits.push(nm); lookupUnitName = nm; $('lookupUw').value = ''; }
+                renderLookupUnitSelect();
+                syncLookupWeightField();
+                renderLookupResults();
+            };
+            $('lookupCustomOk').addEventListener('click', commitLookupCustom);
+            $('lookupCustomUnit').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commitLookupCustom(); } });
+            const lookupEnterNext = (from) => {
+                if (from === 'lookupQty') { $('lookupUnit').focus(); return; }
+                if (from === 'lookupUnit') { if (!$('lookupUw').disabled) $('lookupUw').focus(); else $('lookupInput').focus(); return; }
+                if (from === 'lookupUw') { $('lookupInput').focus(); return; }
+            };
+            ['lookupQty', 'lookupUnit', 'lookupUw'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); lookupEnterNext(id); } }));
+            $('lookupResults').addEventListener('click', (e) => {
+                const addB = e.target.closest('[data-lookup-add]');
+                if (addB) {
+                    const it = lastLookupItems[Number(addB.dataset.lookupAdd)];
+                    const f = addLookupItemToDict(it);
+                    if (f) { it.foodObj = f; renderLookupResults(); }
+                    return;
+                }
+                const useB = e.target.closest('[data-lookup-use]');
+                const selB = e.target.closest('[data-lookup-sel]');
+                if (!useB && selB) {
+                    lookupSel = lastLookupItems[Number(selB.dataset.lookupSel)] || lookupSel;
+                    syncLookupWeightField();
+                    renderLookupResults();
+                    return;
+                }
+                if (useB && lookupTargetRow != null && entry && entry.rows[lookupTargetRow]) {
+                    const it = lastLookupItems[Number(useB.dataset.lookupUse)];
+                    const r = entry.rows[lookupTargetRow];
+                    if (it.foodObj) {
+                        pickFood(r, it.foodObj);
+                    } else {
+                        r.name = it.name.slice(0, 80);
+                        r.per100 = { kcal: it.kcal, protein: it.protein, carbs: it.carbs, fat: it.fat };
+                        r.servings = Array.isArray(it.servings) ? it.servings : null;
+                        r.edited = true;
+                    }
+                    const q = parseNum($('lookupQty').value);
+                    if (q != null && q > 0) r.qty = q;
+                    r.unitBlank = false;
+                    r.unit = lookupUnitName;
+                    const typed = parseNum($('lookupUw').value);
+                    r.uw = lookupUnitName !== 'جم' && typed != null && typed > 0 ? typed : null;
+                    if (!(r.qty > 0)) { r.qty = lookupUnitName === 'جم' ? 100 : 1; }
+                    applyUnit(r);
+                    renderItems();
+                    closeLookupModal();
+                    showToast('تم اختيار القيم — راجعها ودوس حفظ الوجبة');
+                }
+            });
+            $('exitNoBtn').addEventListener('click', () => {
+                $('exitConfirmModal').classList.add('hidden'); $('exitConfirmModal').classList.remove('flex');
+                try { history.pushState({ akly: 'app' }, ''); } catch (e) {}
+            });
+            $('exitYesBtn').addEventListener('click', () => {
+                allowAppExit = true;
+                $('exitConfirmModal').classList.add('hidden'); $('exitConfirmModal').classList.remove('flex');
+                history.back();
             });
             // على الموبايل الضغطة على «حفظ الوجبة» كانت بتضيع: لمس الزرار بيشيل الفوكس من خانة الصنف،
             // فقايمة الاقتراحات بتتقفل والزرار بيتحرك لفوق قبل ما الإصبع يتشال، فالضغطة بتقع على الفاضي.
@@ -2386,7 +3455,9 @@
             document.querySelectorAll('.basis-chip').forEach((b) => b.addEventListener('click', () => setBasis(b.dataset.basis)));
             $('cameraBtn').addEventListener('click', () => $('cameraInput').click());
             $('galleryBtn').addEventListener('click', () => $('galleryInput').click());
-            ['cameraInput', 'galleryInput'].forEach((id) => $(id).addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; handlePhoto(f); }));
+            ['cameraInput', 'galleryInput'].forEach((id) => $(id).addEventListener('change', (e) => { const fl = e.target.files ? Array.from(e.target.files) : []; e.target.value = ''; handlePhotos(fl); }));
+            $('photoPreviewList').addEventListener('click', (e) => { const b = e.target.closest('[data-photo-del]'); if (b && teach && teach.photos) { teach.photos.splice(Number(b.dataset.photoDel), 1); renderTeachPhotos(); } });
+            $('analyzePhotosBtn').addEventListener('click', analyzeTeachPhotos);
             $('askBtn').addEventListener('click', askFood);
             $('askInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); askFood(); } });
             $('recipeCalcBtn').addEventListener('click', calcRecipe);
@@ -2451,6 +3522,7 @@
             loadSyncConfig();
             if (seedsToPush.length) { saveFoods(); seedsToPush.forEach((x) => syncEnqueue('food', x, null, true)); }
             renderAll();
+            initBackGuard();
             window.addEventListener('hashchange', () => { consumeSyncHash(); });
             (async function startSync() {
                 const fromHash = await consumeSyncHash();
