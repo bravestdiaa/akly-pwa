@@ -2173,7 +2173,7 @@
                 if (!teach || !(teach.photos || []).length) return;
                 showTeachForm(false);
                 teachMsg('بنقرا الصور…', 'info');
-                const images = teach.photos.map((d) => ({ mimeType: 'image/jpeg', imageBase64: d.split(',')[1] || '' }));
+                const images = teach.photos.slice(0, 6).map((d) => { const b = d.split(',')[1] || ''; return { mimeType: 'image/jpeg', imageBase64: b, base64: b }; });
                 try {
                     const data = await aiRequest({ action: 'analyzeLabel', mimeType: 'image/jpeg', imageBase64: images[0].imageBase64, images: images });
                     if (!teach) return;
@@ -2540,11 +2540,29 @@
                 let data = null;
                 try { data = await res.json(); } catch (e) { throw Object.assign(new Error('bad_response'), { code: 'bad_response' }); }
                 if (!data || data.ok !== true) {
-                    const known = ['bad_token', 'bad_login', 'locked', 'weak_password', 'unknown_action', 'no_key', 'bad_key', 'ai_quota', 'ai_unavailable', 'ai_failed', 'unreadable_image', 'bad_image', 'busy'];
+                    const known = ['bad_token', 'bad_login', 'locked', 'weak_password', 'unknown_action', 'no_key', 'bad_key', 'ai_quota', 'ai_unavailable', 'ai_failed', 'unreadable_image', 'bad_image', 'busy', 'mfd_no_key', 'mfd_bad_key', 'mfd_quota', 'mfd_unavailable', 'mfd_failed', 'not_found'];
                     const code = data && known.indexOf(data.error) !== -1 ? data.error : 'server';
                     throw Object.assign(new Error(code), { code: code, data: data });
                 }
                 return data;
+            }
+            function deletedMealIdList() { return Object.keys(deletedMeals).slice(-400); }
+            // علامات الحذف اللي جاية من الشيت: الوجبة تتمسح من الجهاز وتتسجل كمحذوفة علشان ما تترفعش تاني
+            function applyRemoteDeleted(data) {
+                const ids = [];
+                (Array.isArray(data && data.deletedMealIds) ? data.deletedMealIds : []).forEach((x) => { const id = String(x && typeof x === 'object' ? x.id || '' : x || ''); if (id) ids.push(id); });
+                (Array.isArray(data && data.deletedMeals) ? data.deletedMeals : []).forEach((x) => { const id = String(x && typeof x === 'object' ? x.id || '' : x || ''); if (id) ids.push(id); });
+                if (!ids.length) return;
+                const now = Date.now();
+                const set = new Set(ids);
+                ids.forEach((id) => { deletedMeals[id] = Math.max(Number(deletedMeals[id]) || 0, now); });
+                saveDeletedMeals();
+                const before = meals.length;
+                meals = meals.filter((m) => !set.has(String(m.id)));
+                if (meals.length !== before) saveMeals();
+                const qBefore = syncQueue.length;
+                syncQueue = syncQueue.filter((o) => !(o.type === 'meal' && o.kind === 'upsert' && set.has(String(o.id))));
+                if (syncQueue.length !== qBefore) persistSyncQueue();
             }
             function addKnown(type, ids) { const s = new Set(syncKnown[type]); ids.forEach((i) => s.add(i)); syncKnown[type] = Array.from(s); }
             function removeKnown(type, ids) { const s = new Set(syncKnown[type]); ids.forEach((i) => s.delete(i)); syncKnown[type] = Array.from(s); }
@@ -2559,12 +2577,14 @@
                     while (syncQueue.length > 0) {
                         const batch = syncQueue.slice(0, SYNC_BATCH);
                         const pick = (type, kind) => batch.filter((o) => o.type === type && o.kind === kind);
-                        await syncRequest({
+                        const syncRes = await syncRequest({
                             action: 'sync',
                             mealUpserts: pick('meal', 'upsert').map((o) => o.rec), mealDeletes: pick('meal', 'delete').map((o) => o.id),
-                            foodUpserts: pick('food', 'upsert').map((o) => o.rec), foodDeletes: pick('food', 'delete').map((o) => o.id)
+                            foodUpserts: pick('food', 'upsert').map((o) => o.rec), foodDeletes: pick('food', 'delete').map((o) => o.id),
+                            deletedMealIds: deletedMealIdList()
                         });
                         ['meal', 'food'].forEach((t) => { addKnown(t, pick(t, 'upsert').map((o) => o.id)); removeKnown(t, pick(t, 'delete').map((o) => o.id)); });
+                        applyRemoteDeleted(syncRes);
                         persistKnown();
                         syncQueue = syncQueue.filter((o) => batch.indexOf(o) === -1);
                         persistSyncQueue();
@@ -2589,8 +2609,9 @@
                     await syncFlush(); await waitFlush();
                     if (syncAuthFailed) return false;
                     setSyncState('pulling');
-                    const data = await syncRequest({ action: 'list' });
-                    const rMeals = (Array.isArray(data.meals) ? data.meals : []).map(sanitizeMeal).filter(Boolean);
+                    const data = await syncRequest({ action: 'list', deletedMealIds: deletedMealIdList() });
+                    applyRemoteDeleted(data);
+                    const rMeals = (Array.isArray(data.meals) ? data.meals : []).map(sanitizeMeal).filter(Boolean).filter((m) => !deletedMeals[String(m.id)] || deletedMeals[String(m.id)] < (Number(m.updatedAt) || 0));
                     const rFoods = (Array.isArray(data.foods) ? data.foods : []).map(sanitizeFood).filter(Boolean);
                     const q = (type, kind) => new Set(syncQueue.filter((o) => o.type === type && o.kind === kind).map((o) => o.id));
                     const mm = C.mergeById(meals, rMeals, { known: new Set(syncKnown.meal), queuedUpserts: q('meal', 'upsert'), queuedDeletes: q('meal', 'delete'), deletedIds: deletedMeals });
@@ -3058,7 +3079,7 @@
                     results.push({ id: f.id, foodObj: f, name: f.name, kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat,
                         servings: foodServings(f), badge: badge, badgeCls: cls });
                 };
-                foods.filter((f) => f.source === 'user' || f.source === 'label' || f.source === 'chat' || f.source === 'mfd_local').forEach((f) => {
+                foods.filter((f) => f.source === 'user' || f.source === 'label' || f.source === 'chat' || f.source === 'mfd_local' || f.source === 'mfd_online').forEach((f) => {
                     if ([f.name].concat(f.aliases || []).map(C.norm).some((h) => h.indexOf(nq) !== -1)) push(f, 'من قاموسك', 'bg-sky-50 text-sky-800');
                 });
                 foods.filter((f) => f.source === 'egyptian' || f.source === 'seed').forEach((f) => {
@@ -3072,8 +3093,56 @@
                 searchMfdLocal(q, 15).forEach((h) => { if (!seen[C.norm(h.name)]) { seen[C.norm(h.name)] = true; results.push(h); } });
                 lastLookupItems = results;
                 if (results.length) lookupSel = results[0];
+                lookupOnline = { q: q, state: 'idle', msg: '', items: [] };
                 syncLookupWeightField();
                 renderLookupResults();
+                if (!results.length) searchOnline();
+            }
+            let lookupOnline = { q: '', state: 'idle', msg: '', items: [] };
+            function onlineErrorText(err) {
+                const c = err && err.code;
+                if (c === 'no_sync') return 'البحث الأونلاين محتاج التطبيق يكون مربوط بشيت أكلي.';
+                if (c === 'network' || c === 'timeout') return 'مفيش نت دلوقتي، فالبحث الأونلاين مش متاح. النتائج المحفوظة على الجهاز ظاهرة.';
+                if (c === 'unknown_action') return 'البحث الأونلاين لسه مش متفعّل في الشيت. النتائج المحفوظة على الجهاز ظاهرة.';
+                if (c === 'mfd_no_key' || c === 'mfd_bad_key') return 'البحث الأونلاين مستني مفتاح موقع الأكل يتحط في الشيت.';
+                if (c === 'mfd_quota') return 'البحث الأونلاين مشغول دلوقتي أو خلص المسموح. جرّب بعد دقيقة.';
+                return 'ماقدرناش نبحث أونلاين دلوقتي. جرّب تاني بعد شوية.';
+            }
+            async function searchOnline() {
+                const q = $('lookupInput').value.trim();
+                if (!q) return;
+                lookupOnline = { q: q, state: 'loading', msg: '', items: [] };
+                renderLookupResults();
+                try {
+                    if (!syncConfigured()) throw Object.assign(new Error('no_sync'), { code: 'no_sync' });
+                    const en = C.arabicToEnglishTerms(q);
+                    const d = await syncRequest({ action: 'mfdSearch', query: q, queryEn: en && en !== q.toLowerCase() ? en : '', limit: 6 }, undefined, undefined, 45000);
+                    if ($('lookupInput').value.trim() !== q) return;
+                    const items = (Array.isArray(d.results) ? d.results : []).filter((x) => x && x.name).map((x) => ({
+                        id: String(x.id || ('mfdo-' + x.fdcId)), name: String(x.name).slice(0, 120), brand: String(x.brand || ''),
+                        kcal: Number(x.kcal) || 0, protein: Number(x.protein) || 0, carbs: Number(x.carbs) || 0, fat: Number(x.fat) || 0,
+                        servings: Array.isArray(x.servings) ? x.servings.filter((sv) => Array.isArray(sv) && Number(sv[1]) > 0) : [],
+                        badge: 'نتيجة أونلاين', badgeCls: 'bg-violet-50 text-violet-800', tier: 4
+                    }));
+                    lookupOnline = { q: q, state: 'done', msg: items.length ? '' : 'ملقيناش حاجة أونلاين بالاسم ده.', items: items };
+                } catch (err) {
+                    if ($('lookupInput').value.trim() !== q) return;
+                    lookupOnline = { q: q, state: 'error', msg: onlineErrorText(err), items: [] };
+                }
+                const hadSel = lookupSel;
+                const seen = new Set(lastLookupItems.map((it) => C.norm(it.name)));
+                lookupOnline.items.forEach((it) => { if (!seen.has(C.norm(it.name))) { seen.add(C.norm(it.name)); lastLookupItems.push(it); } });
+                if (!hadSel && lastLookupItems.length) lookupSel = lastLookupItems[0];
+                syncLookupWeightField();
+                renderLookupResults();
+            }
+            function onlineFooterHtml() {
+                if (!lookupOnline || lookupOnline.q !== $('lookupInput').value.trim() || !lookupOnline.q) return '';
+                if (lookupOnline.state === 'loading') return '<p id="lookupOnlineStatus" class="text-xs font-bold text-slate-500 text-center py-3">بندوّر أونلاين…</p>';
+                if (lookupOnline.state === 'done' || lookupOnline.state === 'error') {
+                    return lookupOnline.msg ? '<p id="lookupOnlineStatus" class="text-xs font-bold text-slate-500 text-center py-3 leading-relaxed">' + escapeHTML(lookupOnline.msg) + '</p>' : '';
+                }
+                return '<div class="text-center py-2"><button type="button" id="lookupOnlineBtn" class="text-xs font-extrabold px-4 py-2 rounded-xl bg-violet-50 text-violet-900 border border-violet-200 hover:bg-violet-100">ابحث أونلاين كمان</button></div>';
             }
             function lookupMacroLine(it, grams) {
                 const k = grams / 100;
@@ -3098,7 +3167,8 @@
                         '<div class="flex items-center justify-end mt-2">' + lookupActionBtn(lookupSel, lastLookupItems.indexOf(lookupSel)) + '</div></div>';
                 }
                 if (!lastLookupItems.length) {
-                    $('lookupResults').innerHTML = '<div class="text-center py-6"><p class="text-xs font-bold text-slate-500">ملقيناش نتائج مطابقة بالاسم ده.</p><p class="text-[11px] text-slate-400 mt-1">جرّب تكتب اسم أبسط أو بالإنجليزي، أو علّم التطبيق الأكلة.</p></div>';
+                    const foot = onlineFooterHtml();
+                    $('lookupResults').innerHTML = (lookupOnline.state === 'loading' ? '' : '<div class="text-center py-6"><p class="text-xs font-bold text-slate-500">ملقيناش نتائج مطابقة بالاسم ده.</p><p class="text-[11px] text-slate-400 mt-1">جرّب تكتب اسم أبسط أو بالإنجليزي، أو علّم التطبيق الأكلة.</p></div>') + foot;
                     return;
                 }
                 const others = lastLookupItems.map((it, idx) => ({ it: it, idx: idx })).filter((x) => x.it !== lookupSel);
@@ -3118,7 +3188,7 @@
                             '<p class="text-[10px] text-slate-400 mt-0.5">لكل 100 جم: ' + fmt(it.kcal, 1) + ' سعرة • بروتين ' + fmt(it.protein, 1) + ' • كارب ' + fmt(it.carbs, 1) + ' • دهون ' + fmt(it.fat, 1) + '</p>' +
                             (svHtml ? '<div class="flex flex-wrap gap-1 mt-2">' + svHtml + '</div>' : '') +
                             '<div class="flex items-center justify-end mt-2">' + lookupActionBtn(it, idx) + '</div></div>';
-                    }).join('');
+                    }).join('') + onlineFooterHtml();
             }
             function lookupActionBtn(it, idx) {
                 if (lookupTargetRow != null) return '<button type="button" data-lookup-use="' + idx + '" class="text-[11px] font-extrabold px-3 py-1 rounded-xl bg-emerald-800 text-white hover:bg-emerald-900">اختار للوجبة</button>';
@@ -3134,7 +3204,7 @@
                     id: newId('f'), name: item.name.slice(0, 80), aliases: [],
                     kcal: C.round(item.kcal, 1), protein: C.round(item.protein, 1), carbs: C.round(item.carbs, 1), fat: C.round(item.fat, 1),
                     unitName: sv ? String(sv[0]).slice(0, 30) : '', unitGrams: sv ? Number(sv[1]) || 0 : 0,
-                    source: 'mfd_local', updatedAt: Date.now(),
+                    source: item.tier === 4 ? 'mfd_online' : 'mfd_local', updatedAt: Date.now(),
                     servings: Array.isArray(item.servings) ? item.servings.slice(0, 8) : []
                 };
                 foods.push(food);
@@ -3356,6 +3426,7 @@
             };
             ['lookupQty', 'lookupUnit', 'lookupUw'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); lookupEnterNext(id); } }));
             $('lookupResults').addEventListener('click', (e) => {
+                if (e.target.closest('#lookupOnlineBtn')) { searchOnline(); return; }
                 const addB = e.target.closest('[data-lookup-add]');
                 if (addB) {
                     const it = lastLookupItems[Number(addB.dataset.lookupAdd)];
