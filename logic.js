@@ -269,8 +269,8 @@
         return best ? { food: best.food, score: Math.round(best.score * 100) / 100 } : null;
     }
 
-    /* يحوّل الجزء لصف: يحسب من القاموس لو الصنف معروف */
-    function parsePiece(piece, foods) {
+    /* يحوّل الجزء لصف: يحسب من القاموس لو الصنف معروف (أو من قاعدة الأكلات لو مفيش في أكلاتك) */
+    function parsePiece(piece, foods, extraLookup) {
         const q = readQuantity(piece);
         let rest = q.rest, qty = q.qty, kind = q.unitKind;
         // المثنى بدون رقم: «بيضتين» «رغيفين»
@@ -285,7 +285,7 @@
                 }
             }
         }
-        const food = matchFood(rest, foods) || (rest ? null : null);
+        const food = matchFood(rest, foods) || (rest && typeof extraLookup === 'function' ? extraLookup(rest) : null);
         const row = { raw: piece.trim(), name: food ? food.name : (rest || piece).trim(), foodId: food ? food.id : null, qty: null, unit: 'جم', grams: 0, unitName: food ? (food.unitName || '') : '', unitGrams: food ? (Number(food.unitGrams) || 0) : 0, per100: food ? { kcal: food.kcal, protein: food.protein, carbs: food.carbs, fat: food.fat } : null };
         if (kind === 'g') { row.qty = qty; row.unit = 'جم'; }
         else if (qty != null) {
@@ -323,10 +323,10 @@
         }
         return [piece];
     }
-    function parseMeal(text, foods) {
+    function parseMeal(text, foods, extraLookup) {
         const pieces = [];
         splitMeal(text).forEach((p) => { splitByFoods(p, foods).forEach((q) => pieces.push(q)); });
-        return pieces.map((p) => parsePiece(p, foods));
+        return pieces.map((p) => parsePiece(p, foods, extraLookup));
     }
 
     /* يعيد حساب الجرامات والقيم من الكمية والوحدة والقيم لكل 100 جم */

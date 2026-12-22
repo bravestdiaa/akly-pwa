@@ -175,7 +175,11 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
                     اعرف قيم أكلة
                 </button>
-                <input id="dictSearch" type="search" placeholder="دوّر على أكلة…" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
+                <div id="dictTabs" class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+                    <button type="button" data-dict-tab="all" class="py-2 rounded-xl text-xs font-extrabold transition-all bg-white text-emerald-900 shadow-xs">كل الأكلات</button>
+                    <button type="button" data-dict-tab="mine" class="py-2 rounded-xl text-xs font-extrabold transition-all text-slate-500">أكلاتك</button>
+                </div>
+                <input id="dictSearch" type="search" placeholder="دوّر على أي أكلة بالعربي أو الإنجليزي…" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
                 <p id="dictCount" class="text-[11px] font-semibold text-slate-400 px-1"></p>
                 <div id="dictList" class="flex flex-col gap-2"></div>
             </section>
@@ -642,7 +646,7 @@
             const WEIGHTS_KEY = 'akly_weights_v1';
             const DELETED_MEALS_KEY = 'akly_deleted_meals_v1';
             const TYPE_LABEL = {}; C.MEAL_TYPES.forEach((t) => { TYPE_LABEL[t.key] = t.label; });
-            const SOURCE_LABEL = { seed: 'أساسي', user: 'من قاموسك', ai: 'تقدير', label: 'من العلبة', chat: 'من شاتك', egyptian: 'طبخ مصري', mfd_local: 'قيمة مرجعية أجنبية', mfd_online: 'قيمة مرجعية أجنبية' };
+            const SOURCE_LABEL = { seed: 'أساسي', user: 'من أكلاتك', ai: 'تقدير', label: 'من العلبة', chat: 'من شاتك', egyptian: 'طبخ مصري', mfd_local: 'قاعدة الأكلات', mfd_online: 'بحث أونلاين' };
             const $ = (id) => document.getElementById(id);
 
             let meals = [];
@@ -1065,26 +1069,75 @@
                 return [f.name].concat(f.aliases || []).some((x) => { const w = C.norm(x); return w.indexOf(n) === 0 || w.indexOf(' ' + n) !== -1; });
             }
             let foodDeleteArmed = null;
+            let dictTab = 'all';
+            let dictDbLimit = 50;
+            function renderDictTabs() {
+                document.querySelectorAll('#dictTabs [data-dict-tab]').forEach((b) => {
+                    const active = b.dataset.dictTab === dictTab;
+                    b.className = active
+                        ? 'py-2 rounded-xl text-xs font-extrabold transition-all bg-white text-emerald-900 shadow-xs'
+                        : 'py-2 rounded-xl text-xs font-extrabold transition-all text-slate-500';
+                });
+            }
+            function renderFoodCard(f, isDb) {
+                const armed = !isDb && foodDeleteArmed === f.id;
+                const src = isDb ? 'text-emerald-800 bg-emerald-50' : (f.source === 'ai' || f.source === 'label' ? 'text-amber-700 bg-amber-50' : (f.source === 'user' ? 'text-sky-700 bg-sky-50' : 'text-slate-500 bg-slate-100'));
+                const badgeTxt = isDb ? (f.group || 'قاعدة الأكلات') : (SOURCE_LABEL[f.source] || 'من أكلاتك');
+                return '<div class="food-row bg-white border border-slate-200 rounded-2xl px-3.5 py-3" data-food="' + escapeHTML(f.id) + '">' +
+                    '<div class="flex items-center justify-between gap-2"><p class="min-w-0 truncate text-sm font-extrabold text-slate-800">' + escapeHTML(f.name) + '</p>' +
+                    '<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-md ' + src + '">' + escapeHTML(badgeTxt) + '</span></div>' +
+                    '<p class="text-xs text-slate-500 mt-1">لكل 100 جم: <span class="font-bold text-slate-700">' + fmt(f.kcal, 1) + ' سعرة</span> • بروتين ' + fmt(f.protein, 1) + ' • كارب ' + fmt(f.carbs, 1) + ' • دهون ' + fmt(f.fat, 1) + '</p>' +
+                    (f.unitName && f.unitGrams > 0 ? '<p class="text-[11px] text-slate-400 mt-0.5">1 ' + escapeHTML(f.unitName) + ' = ' + fmt(f.unitGrams, 1) + ' جم (' + fmt(f.kcal * f.unitGrams / 100) + ' سعرة)</p>' : '') +
+                    (!isDb && (f.aliases || []).length ? '<p class="text-[11px] text-slate-400 mt-0.5 truncate">بيتقال كمان: ' + escapeHTML(f.aliases.join('، ')) + '</p>' : '') +
+                    '<div class="flex justify-end gap-1 mt-1.5"><button type="button" data-food-edit="' + escapeHTML(f.id) + '" class="text-xs font-bold text-slate-500 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100">' + (isDb ? 'تعديل وحفظ في أكلاتك' : 'تعديل') + '</button>' +
+                    (isDb ? '' : '<button type="button" data-food-del="' + escapeHTML(f.id) + '" class="text-xs font-bold px-2 py-1 rounded-lg ' + (armed ? 'text-white bg-rose-500' : 'text-rose-500 hover:bg-rose-50') + '">' + (armed ? 'متأكد؟' : 'حذف') + '</button>') +
+                    '</div></div>';
+            }
             function renderDict() {
+                renderDictTabs();
                 const q = $('dictSearch').value.trim();
-                const list = foods.filter((f) => foodMatchesSearch(f, q)).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-                $('dictCount').textContent = countFoods(foods.length) + ' في القاموس' + (q ? ' • ظاهر ' + list.length : '');
-                if (!list.length) {
-                    $('dictList').innerHTML = '<p class="text-center text-sm text-slate-400 py-8">مفيش أكلة بالاسم ده. علّمها للتطبيق من الزرار اللي فوق.</p>';
+                const ownList = foods.filter((f) => foodMatchesSearch(f, q)).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+                const includeDb = dictTab === 'all';
+                let dbMatches = [];
+                let dbHasMore = false;
+                if (includeDb) {
+                    if (!mfdIndex.length && !mfdDb) {
+                        loadMfdDb().then(() => { if (view === 'dict') renderDict(); });
+                    } else {
+                        const seenOwn = new Set(ownList.map((f) => C.norm(f.name)));
+                        if (q) {
+                            const hits = searchMfdIndex(q, dictDbLimit + 1, seenOwn);
+                            dbHasMore = hits.length > dictDbLimit;
+                            dbMatches = hits.slice(0, dictDbLimit);
+                        } else {
+                            let count = 0;
+                            for (let i = 0; i < mfdIndex.length; i++) {
+                                const item = mfdIndex[i];
+                                if (seenOwn.has(item.arNorm)) continue;
+                                if (count < dictDbLimit) { dbMatches.push(item); count++; }
+                                else { dbHasMore = true; break; }
+                            }
+                        }
+                    }
+                }
+                const totalAll = foods.length + mfdIndex.length;
+                if (q) {
+                    const shown = ownList.length + dbMatches.length;
+                    $('dictCount').textContent = 'ظاهر ' + shown + (dbHasMore ? '+' : '') + ' نتيجة' + (ownList.length ? ' (أكلاتك في الأول)' : '');
+                } else if (dictTab === 'mine') {
+                    $('dictCount').textContent = countFoods(foods.length) + ' في أكلاتك';
+                } else {
+                    $('dictCount').textContent = totalAll.toLocaleString('en-US') + ' أكلة (' + foods.length + ' من أكلاتك + ' + mfdIndex.length.toLocaleString('en-US') + ' في قاعدة الأكلات)';
+                }
+                if (!ownList.length && !dbMatches.length) {
+                    $('dictList').innerHTML = '<p class="text-center text-sm text-slate-400 py-8">' + (includeDb && !mfdDb ? 'بنحمّل قاعدة الأكلات…' : 'مفيش أكلة بالاسم ده. علّمها للتطبيق من الزرار اللي فوق.') + '</p>';
                     return;
                 }
-                $('dictList').innerHTML = list.map((f) => {
-                    const armed = foodDeleteArmed === f.id;
-                    const src = f.source === 'ai' || f.source === 'label' ? 'text-amber-700 bg-amber-50' : (f.source === 'user' ? 'text-sky-700 bg-sky-50' : 'text-slate-500 bg-slate-100');
-                    return '<div class="food-row bg-white border border-slate-200 rounded-2xl px-3.5 py-3" data-food="' + escapeHTML(f.id) + '">' +
-                        '<div class="flex items-center justify-between gap-2"><p class="min-w-0 truncate text-sm font-extrabold text-slate-800">' + escapeHTML(f.name) + '</p>' +
-                        '<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-md ' + src + '">' + (SOURCE_LABEL[f.source] || 'إنت') + '</span></div>' +
-                        '<p class="text-xs text-slate-500 mt-1">لكل 100 جم: <span class="font-bold text-slate-700">' + fmt(f.kcal, 1) + ' سعرة</span> • بروتين ' + fmt(f.protein, 1) + ' • كارب ' + fmt(f.carbs, 1) + ' • دهون ' + fmt(f.fat, 1) + '</p>' +
-                        (f.unitName && f.unitGrams > 0 ? '<p class="text-[11px] text-slate-400 mt-0.5">1 ' + escapeHTML(f.unitName) + ' = ' + fmt(f.unitGrams, 1) + ' جم (' + fmt(f.kcal * f.unitGrams / 100) + ' سعرة)</p>' : '') +
-                        ((f.aliases || []).length ? '<p class="text-[11px] text-slate-400 mt-0.5 truncate">بيتقال كمان: ' + escapeHTML(f.aliases.join('، ')) + '</p>' : '') +
-                        '<div class="flex justify-end gap-1 mt-1.5"><button type="button" data-food-edit="' + escapeHTML(f.id) + '" class="text-xs font-bold text-slate-500 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100">تعديل</button>' +
-                        '<button type="button" data-food-del="' + escapeHTML(f.id) + '" class="text-xs font-bold px-2 py-1 rounded-lg ' + (armed ? 'text-white bg-rose-500' : 'text-rose-500 hover:bg-rose-50') + '">' + (armed ? 'متأكد؟' : 'حذف') + '</button></div></div>';
-                }).join('');
+                const cards = ownList.map((f) => renderFoodCard(f, false)).concat(dbMatches.map((f) => renderFoodCard(f, true)));
+                if (dbHasMore) {
+                    cards.push('<button type="button" id="dictMoreBtn" class="w-full py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-emerald-800">عرض المزيد من الأكلات</button>');
+                }
+                $('dictList').innerHTML = cards.join('');
             }
             function renderAll() {
                 renderTabs();
@@ -1286,7 +1339,7 @@
                 else if (named && !anyVal && !r.per100) parts.push('مش في القاموس');
                 return parts.join(' · ');
             }
-            /* اقتراحات القاموس أثناء الكتابة: اللي بيبدأ بالكلمة الأول، وبعدين اللي فيها الكلمة */
+            /* اقتراحات القاموس وقاعدة الأكلات أثناء الكتابة: أكلاتك الأول، وبعدها قاعدة الأكلات المترجمة */
             function findSuggestions(q) {
                 const n = C.norm(q);
                 if (!n) return [];
@@ -1308,7 +1361,11 @@
                 const byLen = (a, b) => a.len - b.len || String(a.food.name).localeCompare(String(b.food.name), 'ar');
                 exact.sort(byLen); strong.sort(byLen); loose.sort(byLen);
                 const pool = exact.concat(strong);
-                return (pool.length >= 3 ? pool : pool.concat(loose)).slice(0, 6).map((x) => x.food);
+                const ownTop = (pool.length >= 3 ? pool : pool.concat(loose)).slice(0, 5).map((x) => x.food);
+                const seen = new Set(ownTop.map((f) => C.norm(f.name)));
+                const need = Math.max(3, 8 - ownTop.length);
+                const dbTop = mfdIndex.length ? searchMfdIndex(q, need, seen) : [];
+                return ownTop.concat(dbTop).slice(0, 8);
             }
             function renderSuggestions(i) {
                 if (!entry) return;
@@ -1320,8 +1377,9 @@
                 if (!list.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
                 box.innerHTML = list.map((f, k) => {
                     const hint = f.unitName && Number(f.unitGrams) > 0 ? '1 ' + f.unitName + ' = ' + fmt(f.unitGrams, 1) + ' جم' : fmt(f.kcal, 1) + ' سعرة / 100 جم';
+                    const isDb = f.source === 'mfd_local' && String(f.id || '').indexOf('mfd-') === 0;
                     return '<button type="button" data-sug-pick="' + k + '" class="w-full text-right px-2.5 py-2 border-t border-slate-100 first:border-0 hover:bg-emerald-50 flex items-center justify-between gap-2">' +
-                        '<span class="min-w-0 truncate text-xs font-bold text-slate-700">' + escapeHTML(f.name) + '</span>' +
+                        '<span class="min-w-0 truncate text-xs font-bold text-slate-700">' + escapeHTML(f.name) + (isDb ? ' <span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">قاعدة</span>' : '') + '</span>' +
                         '<span class="shrink-0 text-[10px] font-semibold text-slate-400">' + escapeHTML(hint) + '</span></button>';
                 }).join('');
                 box.classList.remove('hidden');
@@ -1452,7 +1510,7 @@
                 if (!r) return;
                 const nm = String(r.name || '').trim();
                 if (!nm) { r.foodId = null; r.per100 = null; r.unitName = ''; r.pieceGrams = 0; applyUnit(r); syncRowInputs(i); return; }
-                const food = C.findFoodByName(foods, nm);
+                const food = C.findFoodByName(foods, nm) || findMfdByName(nm);
                 if (food) { pickFood(r, food); syncRowInputs(i); return; }
                 if (r.foodId) { r.foodId = null; r.per100 = null; r.unitName = ''; r.pieceGrams = 0; C.recompute(r); }
                 updateRowMeta(i);
@@ -1806,7 +1864,8 @@
                 }
             }
             function openTeach(food) {
-                teach = { tab: 'manual', editId: food ? food.id : null, source: food ? food.source : 'user', basis: 'grams', photos: [] };
+                const isDbItem = !!(food && String(food.id || '').indexOf('mfd-') === 0 && !foods.some((x) => x.id === food.id));
+                teach = { tab: 'manual', editId: (food && !isDbItem) ? food.id : null, source: isDbItem ? 'user' : (food ? food.source : 'user'), basis: 'grams', photos: [] };
                 $('tBaseGrams').value = '100';
                 renderTeachPhotos();
                 $('teachTitle').textContent = food ? 'تعديل أكلة' : 'علّم التطبيق أكلة';
@@ -2044,7 +2103,7 @@
                 if (!recipe) recipe = { rows: [], editId: null };
                 const text = $('recipeText').value.trim();
                 if (!text) { recipeMsg('اكتب المكونات وكمياتها الأول، مثلاً: 200 جم طحينة و50 جم لبن بودرة و10 جم ستيفيا'); return; }
-                const rows = C.parseMeal(text, foods);
+                const rows = C.parseMeal(text, foods, findMfdByName);
                 rows.forEach((r) => { if (r.foodId && r.per100 && r.per100.kcal === 0 && r.per100.protein === 0 && r.per100.carbs === 0 && r.per100.fat === 0) r.zeroOk = true; });
                 const known = rows.filter((r) => r.foodId);
                 const pending = rows.filter((r) => !r.foodId && r.suggest);
@@ -2938,64 +2997,150 @@
                 showToast('اتحفظ وزن 1 ' + uName + ' = ' + fmt(g, 1) + ' جم');
             }
 
-            /* ---------- قاعدة البيانات المحلية + اعرف قيم أكلة (#14 و #20) ---------- */
+            /* ---------- قاعدة الأكلات المترجمة (14 ألف صنف) + اعرف قيم أكلة ---------- */
             let mfdDb = null;
             let mfdDbPromise = null;
-            async function loadMfdDb() {
-                if (mfdDb) return mfdDb;
-                if (!mfdDbPromise) {
-                    mfdDbPromise = fetch('./myfooddata-db.json').then((res) => res.ok ? res.json() : null).then((d) => { mfdDb = d; return d; }).catch(() => null);
-                }
-                return mfdDbPromise;
-            }
-            function searchMfdLocal(query, limit) {
-                if (!mfdDb || !Array.isArray(mfdDb.f)) return [];
-                const en = C.arabicToEnglishTerms(query);
-                const rawQ = String(query || '').toLowerCase().trim();
-                const termStr = (en || rawQ).trim();
-                if (!termStr) return [];
-                const words = termStr.split(/\s+/).filter((w) => w.length >= 2);
-                if (!words.length) return [];
-                const scored = [];
-                const arr = mfdDb.f;
-                const grps = mfdDb.g || [];
+            let mfdIndex = [];
+            let mfdById = new Map();
+            let mfdByNorm = new Map();
+            const EGY_TO_MSA = {
+                'فراخ': 'دجاج', 'فرخ': 'دجاج', 'فرخه': 'دجاج', 'عيش': 'خبز', 'رز': 'ارز',
+                'لبن': 'حليب', 'بطاطس': 'بطاطا', 'مكرون': 'معكرون', 'مكرونه': 'معكرون',
+                'جمبري': 'روبيان', 'كبد': 'كبد', 'كبده': 'كبد', 'لحم': 'لحم', 'لحمه': 'لحم',
+                'جبن': 'جبن', 'جبنه': 'جبن', 'قشط': 'قشط', 'قشطه': 'قشط', 'بندور': 'طماطم',
+                'فاصولي': 'فاصوليا', 'زباد': 'زبادي', 'تونه': 'تون', 'تون': 'تون', 'شوفان': 'شوفان'
+            };
+            function buildMfdIndex(d) {
+                if (!d || !Array.isArray(d.f)) return;
+                const arr = d.f;
+                const grps = d.g || [];
+                const idx = new Array(arr.length);
+                const byId = new Map();
+                const byNorm = new Map();
                 for (let i = 0; i < arr.length; i++) {
-                    const row = arr[i];
-                    const nm = String(row[1] || '').toLowerCase();
-                    let ok = true, score = 0;
-                    for (let w = 0; w < words.length; w++) {
-                        const idx = nm.indexOf(words[w]);
-                        if (idx === -1) { ok = false; break; }
-                        const atStart = idx === 0 || !/[a-z0-9]/.test(nm[idx - 1]);
-                        const after = nm[idx + words[w].length];
-                        const plural = after === 's' && (nm[idx + words[w].length + 1] === undefined || !/[a-z0-9]/.test(nm[idx + words[w].length + 1]));
-                        const whole = after === undefined || !/[a-z0-9]/.test(after) || plural;
-                        score += (atStart ? 8 : 2) + (whole ? 8 : 0) + (idx === 0 ? 4 : 0);
-                    }
-                    if (!ok) continue;
-                    score -= Math.min(20, nm.length / 8);
-                    const baseNm = nm.replace(/\(.*?\)/g, ' ').replace(/\s+/g, ' ').trim();
-                    if (baseNm === termStr || baseNm === termStr + 's' || baseNm + 's' === termStr || baseNm === termStr + 'es') score += 40;
-                    else if (words.length === 1 && (function (rest) { const ws = rest.split(/\s+/).filter(Boolean); return ws.length > 0 && ws.every((x) => /^(raw|nfs|cooked)$/.test(x)); })(baseNm.slice(words[0].length).replace(/^s\b/, '').trim()) && baseNm.indexOf(words[0]) === 0) score += 25;
-                    scored.push({ score: score, row: row });
-                }
-                scored.sort((a, b) => b.score - a.score);
-                return scored.slice(0, limit || 15).map((x) => {
-                    const r = x.row;
-                    return {
-                        id: 'mfd-' + r[0],
-                        name: r[1],
+                    const r = arr[i];
+                    const id = 'mfd-' + r[0];
+                    const name = String(r[1] || '');
+                    const en = String(r[8] || '');
+                    const arNorm = C.norm(name);
+                    const obj = {
+                        id: id,
+                        name: name,
+                        en: en,
                         group: grps[r[2]] || '',
                         kcal: Number(r[3]) || 0,
                         protein: Number(r[4]) || 0,
                         carbs: Number(r[5]) || 0,
                         fat: Number(r[6]) || 0,
                         servings: Array.isArray(r[7]) ? r[7] : [],
-                        badge: 'قيمة مرجعية أجنبية',
-                        badgeCls: 'bg-slate-100 text-slate-600',
-                        tier: 3
+                        unitName: '',
+                        unitGrams: 0,
+                        source: 'mfd_local',
+                        arNorm: arNorm,
+                        enLower: en.toLowerCase()
                     };
-                });
+                    idx[i] = obj;
+                    byId.set(id, obj);
+                    if (arNorm && !byNorm.has(arNorm)) byNorm.set(arNorm, obj);
+                }
+                mfdIndex = idx;
+                mfdById = byId;
+                mfdByNorm = byNorm;
+            }
+            async function loadMfdDb() {
+                if (mfdDb) return mfdDb;
+                if (!mfdDbPromise) {
+                    mfdDbPromise = fetch('./myfooddata-db.json')
+                        .then((res) => res.ok ? res.json() : null)
+                        .then((d) => {
+                            if (d) { mfdDb = d; buildMfdIndex(d); }
+                            return d;
+                        })
+                        .catch(() => null);
+                }
+                return mfdDbPromise;
+            }
+            function findMfdByName(name) {
+                if (!mfdByNorm.size) return null;
+                const n = C.norm(name);
+                return n ? (mfdByNorm.get(n) || null) : null;
+            }
+            function searchMfdIndex(query, limit, skipNorms) {
+                if (!mfdIndex.length) return [];
+                const rawQ = String(query || '').trim();
+                if (!rawQ) return [];
+                const nq = C.norm(rawQ);
+                const arWords = nq ? nq.split(' ').filter((w) => w.length >= 2) : [];
+                const arAltWords = arWords.map((w) => EGY_TO_MSA[w] || w);
+                const hasAlt = arAltWords.some((w, i) => w !== arWords[i]);
+                const rawLower = rawQ.toLowerCase();
+                const isAscii = /[a-z]/i.test(rawLower);
+                const enFromAr = !isAscii ? C.arabicToEnglishTerms(rawQ) : '';
+                const enStr = isAscii ? rawLower : (enFromAr && enFromAr !== rawLower ? enFromAr : '');
+                const enWords = enStr ? enStr.split(/\s+/).filter((w) => w.length >= 2) : [];
+                if (!arWords.length && !enWords.length) return [];
+                const scored = [];
+                const len = mfdIndex.length;
+                for (let i = 0; i < len; i++) {
+                    const item = mfdIndex[i];
+                    if (skipNorms && skipNorms.has(item.arNorm)) continue;
+                    let bestScore = -1;
+                    if (arWords.length) {
+                        const nm = item.arNorm;
+                        let ok = true, sc = 0;
+                        for (let w = 0; w < arWords.length; w++) {
+                            const wd = arWords[w];
+                            let pos = nm.indexOf(wd);
+                            if (pos === -1 && hasAlt && arAltWords[w] !== wd) pos = nm.indexOf(arAltWords[w]);
+                            if (pos === -1) { ok = false; break; }
+                            const atStart = pos === 0 || nm[pos - 1] === ' ';
+                            sc += (atStart ? 10 : 3) + (pos === 0 ? 6 : 0);
+                        }
+                        if (ok) {
+                            if (nm === nq) sc += 50;
+                            else if (nm.indexOf(nq) === 0) sc += 20;
+                            sc -= Math.min(20, nm.length / 8);
+                            bestScore = sc;
+                        }
+                    }
+                    if (enWords.length && item.enLower) {
+                        const enm = item.enLower;
+                        let ok = true, sc = 0;
+                        for (let w = 0; w < enWords.length; w++) {
+                            const pos = enm.indexOf(enWords[w]);
+                            if (pos === -1) { ok = false; break; }
+                            const atStart = pos === 0 || !/[a-z0-9]/.test(enm[pos - 1]);
+                            sc += (atStart ? 8 : 2) + (pos === 0 ? 4 : 0);
+                        }
+                        if (ok) {
+                            if (enm === enStr) sc += 40;
+                            sc -= Math.min(20, enm.length / 8);
+                            if (sc > bestScore) bestScore = sc;
+                        }
+                    }
+                    if (bestScore > -1) scored.push({ score: bestScore, item: item });
+                }
+                scored.sort((a, b) => b.score - a.score || a.item.name.length - b.item.name.length);
+                const maxN = limit || 15;
+                const out = [];
+                for (let i = 0; i < scored.length && i < maxN; i++) out.push(scored[i].item);
+                return out;
+            }
+            function searchMfdLocal(query, limit) {
+                return searchMfdIndex(query, limit || 15).map((item) => ({
+                    id: item.id,
+                    foodObj: item,
+                    name: item.name,
+                    group: item.group,
+                    kcal: item.kcal,
+                    protein: item.protein,
+                    carbs: item.carbs,
+                    fat: item.fat,
+                    servings: item.servings,
+                    badge: item.group || 'قاعدة الأكلات',
+                    badgeCls: 'bg-emerald-50 text-emerald-800',
+                    tier: 3
+                }));
             }
 
             let lookupTargetRow = null;
@@ -3086,7 +3231,7 @@
                     if ([f.name].concat(f.aliases || []).map(C.norm).some((h) => h.indexOf(nq) !== -1)) push(f, f.source === 'egyptian' ? 'طبخ مصري' : 'أساسي', f.source === 'egyptian' ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800');
                 });
                 if (!mfdDb) {
-                    $('lookupResults').innerHTML = '<p class="text-xs text-slate-400 text-center py-6">بنجيب القاعدة المحلية…</p>';
+                    $('lookupResults').innerHTML = '<p class="text-xs text-slate-400 text-center py-6">بنحمّل قاعدة الأكلات…</p>';
                     await loadMfdDb();
                     if ($('lookupInput').value.trim() !== q) return;
                 }
@@ -3514,10 +3659,22 @@
             $('cGoal').addEventListener('change', () => { if (calcProfile) { calcProfile.goal = $('cGoal').value; renderCalcChoices(); } });
             $('targetsCancelBtn').addEventListener('click', closeTargets);
             $('targetsModal').addEventListener('click', (e) => { if (e.target === $('targetsModal')) closeTargets(); });
-            $('dictSearch').addEventListener('input', renderDict);
+            $('dictTabs').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-dict-tab]');
+                if (!btn) return;
+                dictTab = btn.dataset.dictTab;
+                dictDbLimit = 50;
+                renderDict();
+            });
+            $('dictSearch').addEventListener('input', () => { dictDbLimit = 50; renderDict(); });
             $('dictList').addEventListener('click', (e) => {
+                if (e.target.closest('#dictMoreBtn')) { dictDbLimit += 50; renderDict(); return; }
                 const ed = e.target.closest('[data-food-edit]'); const del = e.target.closest('[data-food-del]');
-                if (ed) { const f = foods.find((x) => x.id === ed.dataset.foodEdit); if (f) openTeach(f); }
+                if (ed) {
+                    const id = ed.dataset.foodEdit;
+                    const f = foods.find((x) => x.id === id) || mfdById.get(id);
+                    if (f) openTeach(f);
+                }
                 else if (del) deleteFood(del.dataset.foodDel);
             });
             $('teachBtn').addEventListener('click', () => openTeach(null));
@@ -3593,6 +3750,10 @@
             loadSyncConfig();
             if (seedsToPush.length) { saveFoods(); seedsToPush.forEach((x) => syncEnqueue('food', x, null, true)); }
             renderAll();
+            loadMfdDb().then(() => {
+                if (view === 'dict') renderDict();
+                if (entry) entry.rows.forEach((r, i) => { if (r.sugOpen) renderSuggestions(i); });
+            });
             initBackGuard();
             window.addEventListener('hashchange', () => { consumeSyncHash(); });
             (async function startSync() {
